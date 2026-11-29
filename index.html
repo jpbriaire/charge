@@ -1,1135 +1,1267 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-accent="teal">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Charge – Alfen Wallbox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Charge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: light;
-    --bg-page: #eef2f0;
-    --bg-surface: #ffffff;
-    --bg-surface-2: #e7ece9;
-    --text-primary: #10201d;
-    --text-secondary: #4c5c57;
-    --text-muted: #8a948f;
-    --border: rgba(16,32,29,0.12);
-    --accent: #0f766e;
-    --accent-ink: #ffffff;
-    --accent-soft: rgba(15,118,110,0.12);
-    --series-cost: #2a78d6;
-    --series-revenue: #0f8a5f;
-    --series-peak: #0c5a52;
-    --series-offpeak: #a9d6cd;
-    --status-good: #0ca30c;
-    --status-critical: #d03b3b;
-    --grid-line: #e1e0d9;
-    --shadow: 0 1px 2px rgba(16,32,29,0.06), 0 8px 24px rgba(16,32,29,0.05);
-    --hero-bg: #10201d;
-    --hero-text: #f3f7f5;
-    --hero-dim: rgba(255,255,255,0.62);
-    --hero-accent: #6ee7b7;
-    --hero-accent-soft: rgba(110,231,183,0.14);
-    --badge-auto-bg: rgba(37,99,235,0.1);
-    --badge-auto-ink: #2563eb;
-    --badge-manual-bg: rgba(16,32,29,0.08);
-    --badge-manual-ink: #52635d;
-    --badge-recon-bg: rgba(124,58,237,0.1);
-    --badge-recon-ink: #7c3aed;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:where(:not([data-theme="light"])) {
-      color-scheme: dark;
-      --bg-page: #0b1412;
-      --bg-surface: #121c1a;
-      --bg-surface-2: #17221f;
-      --text-primary: #eef3f1;
-      --text-secondary: #b7c3bf;
-      --text-muted: #7c8985;
-      --border: rgba(255,255,255,0.12);
-      --accent: #2dd4bf;
-      --accent-ink: #062723;
-      --accent-soft: rgba(45,212,191,0.16);
-      --series-cost: #3987e5;
-      --series-revenue: #22c55e;
-      --series-peak: #3ee8d1;
-      --series-offpeak: #4f6b67;
-      --status-good: #34d15c;
-      --status-critical: #e66767;
-      --grid-line: #263531;
-      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
-      --hero-bg: #17221f;
-      --hero-text: #eef3f1;
-      --hero-dim: #9fada8;
-      --hero-accent: #2dd4bf;
-      --hero-accent-soft: rgba(45,212,191,0.14);
-      --badge-auto-bg: rgba(57,135,229,0.16);
-      --badge-auto-ink: #7fb4f2;
-      --badge-manual-bg: rgba(255,255,255,0.1);
-      --badge-manual-ink: #b7c3bf;
-      --badge-recon-bg: rgba(144,133,233,0.18);
-      --badge-recon-ink: #b4a9f2;
-    }
-  }
-  :root[data-theme="dark"] {
+/* Design v2.3 · tokens.css en design.css inline (zonder dock), plus Charge-specifiek onderaan.
+   Bron: ~/Claude/Projects/Design. Werk dit blok bij als Design een nieuwe versie krijgt. */
+/* Design · design tokens · v2.3 (2026-11-29)
+   Eén bron voor alle apps en tools. Kopieer dit bestand (of plak het inline) en zet
+   daarna alleen de app-laag: --app-accent / --app-accent-dark (en eventueel --app-font-display).
+   Licht en donker volgen het systeem; data-theme="light|dark" op <html> overschrijft dat. */
+
+:root {
+  color-scheme: light;
+
+  /* ── Neutraal ─────────────────────────────────────────── */
+  --bg: #f4f4f2;              /* pagina: warm gebroken wit */
+  --surface: #ffffff;         /* panelen, menu's, invoer */
+  --surface-2: #f8f8f6;       /* hover in lijsten, zachte vlakken */
+  --ink: #141518;             /* tekst en actieve staat */
+  --ink-2: #55575b;           /* secundaire tekst, labels */
+  --ink-3: #6c6d70;           /* tertiair: assen, bijschriften (≥ 4,5:1) */
+  --line: rgba(20, 21, 24, .10);   /* randen van bedieningselementen */
+  --hair: rgba(20, 21, 24, .07);   /* haarlijnen tussen inhoud */
+  --track: rgba(20, 21, 24, .055); /* sporen, pil-achtergronden, hover */
+  --scrim: rgba(0, 0, 0, .22);
+  --glass: rgba(255, 255, 255, .74);
+  --shadow: 0 1px 1px rgba(20, 21, 24, .04), 0 12px 32px -12px rgba(20, 21, 24, .22);
+
+  /* ── Accent (app-laag) ────────────────────────────────── */
+  --accent: var(--app-accent, #355fd6);
+  --accent-ink: var(--app-accent-ink, #ffffff);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+
+  /* ── Status: alleen voor betekenis, nooit als decoratie ─ */
+  --good: #0f7a52;
+  --warn: #8f5e00;
+  --bad: #c13c27;
+  --plan: #7a52d6;            /* gepland, voorstel, toekomst */
+  --warn-bg: #fbf0cc;
+  --warn-ink: #5c4400;
+  --pos: var(--good);         /* stijging */
+  --neg: var(--bad);          /* daling */
+
+  /* ── Data: kleur volgt de entiteit, niet de rangorde ─── */
+  --d-blue: #2a78d6;
+  --d-orange: #eb6834;
+  --d-green: #1baf7a;
+  --d-amber: #eda100;
+  --d-violet: #6250d6;
+  --d-teal: #0e8f8a;
+  --d-pink: #bd4579;
+  --d-neutral: #d3d1c7;       /* "overig", schattingen, achtergrondreeksen */
+
+  /* ── Typografie ───────────────────────────────────────── */
+  --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--app-font-display, var(--font));
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-xs: 11px;    /* assen, badges */
+  --fs-sm: 12px;    /* bijschriften, status */
+  --fs-md: 13px;    /* labels, kleine knoppen, tabellen */
+  --fs-base: 14px;  /* lopende tekst in dashboards */
+  --fs-lg: 16px;    /* lopende tekst in apps, lede */
+  --fs-xl: 18px;    /* verhaalzin, intro */
+  --fs-2xl: 22px;   /* sectietitel */
+  --fs-3xl: 30px;   /* tweede getal */
+  --fs-4xl: clamp(34px, 5vw, 56px);  /* paginatitel */
+  --fs-hero: clamp(56px, 7vw, 96px); /* het ene grote getal */
+
+  --tr-hero: -.045em;
+  --tr-display: -.035em;
+  --tr-title: -.02em;
+  --tr-caps: .16em;
+
+  /* ── Ruimte (4-raster) ───────────────────────────────── */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-7: 32px; --s-8: 40px; --s-9: 56px; --s-10: 80px;
+
+  /* ── Vorm ─────────────────────────────────────────────── */
+  --r-xs: 3px;     /* kleurstaaltjes */
+  --r-sm: 6px;     /* focusring, kleine vlakken */
+  --r-md: 10px;    /* meldingen, lijstitems in menu's */
+  --r-lg: 16px;    /* panelen, menu's, popovers */
+  --r-xl: 24px;    /* grote kaarten, beeldvlakken */
+  --r-pill: 999px; /* knoppen, chips, segmenten, invoer */
+
+  --ctl-sm: 32px;  /* icoonknop, kleine knop */
+  --ctl: 36px;     /* chip, segment */
+  --ctl-lg: 40px;  /* knop, zoekveld */
+
+  /* ── Beweging ─────────────────────────────────────────── */
+  --ease: cubic-bezier(.16, 1, .3, 1);   /* uit: snel starten, zacht landen */
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --t-fast: 150ms;   /* hover, kleur */
+  --t-med: 250ms;    /* toggles, segmenten */
+  --t-slow: 550ms;   /* panelen, binnenkomst */
+
+  /* ── Layout ───────────────────────────────────────────── */
+  --w-page: 1200px;  /* dashboards (desktop eerst) */
+  --w-app: 720px;    /* apps die mobiel eerst zijn */
+  --w-text: 62ch;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --z-sticky: 20; --z-dock: 30; --z-sheet: 40; --z-toast: 50;
+}
+
+@media (min-width: 760px) {
+  :root { --gutter: max(24px, env(safe-area-inset-left, 0px)); }
+}
+
+/* ── Donker ─────────────────────────────────────────────
+   Twee identieke blokken: één volgt het systeem, één forceert donker. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg-page: #0b1412; --bg-surface: #121c1a; --bg-surface-2: #17221f;
-    --text-primary: #eef3f1; --text-secondary: #b7c3bf; --text-muted: #7c8985;
-    --border: rgba(255,255,255,0.12); --accent: #2dd4bf; --accent-ink: #062723;
-    --accent-soft: rgba(45,212,191,0.16); --series-cost: #3987e5; --series-revenue: #22c55e;
-    --series-peak: #3ee8d1; --series-offpeak: #4f6b67; --status-good: #34d15c;
-    --status-critical: #e66767; --grid-line: #263531;
-    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
-    --hero-bg: #17221f; --hero-text: #eef3f1; --hero-dim: #9fada8;
-    --hero-accent: #2dd4bf; --hero-accent-soft: rgba(45,212,191,0.14);
-    --badge-auto-bg: rgba(57,135,229,0.16); --badge-auto-ink: #7fb4f2;
-    --badge-manual-bg: rgba(255,255,255,0.1); --badge-manual-ink: #b7c3bf;
-    --badge-recon-bg: rgba(144,133,233,0.18); --badge-recon-ink: #b4a9f2;
+    --bg: #0b0b0c;
+    --surface: #141517;
+    --surface-2: #1b1c1f;
+    --ink: #f2f2f0;
+    --ink-2: #a3a4a7;
+    --ink-3: #86878b;
+    --line: rgba(255, 255, 255, .11);
+    --hair: rgba(255, 255, 255, .075);
+    --track: rgba(255, 255, 255, .07);
+    --scrim: rgba(0, 0, 0, .55);
+    --glass: rgba(24, 25, 28, .72);
+    --shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 18px 40px -14px rgba(0, 0, 0, .7);
+    --accent: var(--app-accent-dark, #6c93ff);
+    --accent-ink: var(--app-accent-ink-dark, #071230);
+    --good: #3fcf8e; --warn: #e3a52a; --bad: #f0694f; --plan: #b79cff;
+    --warn-bg: #3a3112; --warn-ink: #f1dc9a;
+    --d-blue: #3987e5; --d-orange: #d95926; --d-green: #199e70; --d-amber: #c98500;
+    --d-violet: #9085e9; --d-teal: #3fc9c0; --d-pink: #f08cba; --d-neutral: #5f5e5a;
   }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg-page: #eef2f0; --bg-surface: #ffffff; --bg-surface-2: #e7ece9;
-    --text-primary: #10201d; --text-secondary: #4c5c57; --text-muted: #8a948f;
-    --border: rgba(16,32,29,0.12); --accent: #0f766e; --accent-ink: #ffffff;
-    --accent-soft: rgba(15,118,110,0.12); --series-cost: #2a78d6; --series-revenue: #0f8a5f;
-    --series-peak: #0c5a52; --series-offpeak: #a9d6cd; --status-good: #0ca30c;
-    --status-critical: #d03b3b; --grid-line: #e1e0d9;
-    --shadow: 0 1px 2px rgba(16,32,29,0.06), 0 8px 24px rgba(16,32,29,0.05);
-    --hero-bg: #10201d; --hero-text: #f3f7f5; --hero-dim: rgba(255,255,255,0.62);
-    --hero-accent: #6ee7b7; --hero-accent-soft: rgba(110,231,183,0.14);
-    --badge-auto-bg: rgba(37,99,235,0.1); --badge-auto-ink: #2563eb;
-    --badge-manual-bg: rgba(16,32,29,0.08); --badge-manual-ink: #52635d;
-    --badge-recon-bg: rgba(124,58,237,0.1); --badge-recon-ink: #7c3aed;
-  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0c;
+  --surface: #141517;
+  --surface-2: #1b1c1f;
+  --ink: #f2f2f0;
+  --ink-2: #a3a4a7;
+  --ink-3: #86878b;
+  --line: rgba(255, 255, 255, .11);
+  --hair: rgba(255, 255, 255, .075);
+  --track: rgba(255, 255, 255, .07);
+  --scrim: rgba(0, 0, 0, .55);
+  --glass: rgba(24, 25, 28, .72);
+  --shadow: 0 1px 1px rgba(0, 0, 0, .4), 0 18px 40px -14px rgba(0, 0, 0, .7);
+  --accent: var(--app-accent-dark, #6c93ff);
+  --accent-ink: var(--app-accent-ink-dark, #071230);
+  --good: #3fcf8e; --warn: #e3a52a; --bad: #f0694f; --plan: #b79cff;
+  --warn-bg: #3a3112; --warn-ink: #f1dc9a;
+  --d-blue: #3987e5; --d-orange: #d95926; --d-green: #199e70; --d-amber: #c98500;
+  --d-violet: #9085e9; --d-teal: #3fc9c0; --d-pink: #f08cba; --d-neutral: #5f5e5a;
+}
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  [hidden] { display: none !important; }
-  body {
-    background: var(--bg-page);
-    color: var(--text-primary);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  button { font-family: inherit; }
-  .app {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 28px 20px 64px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .card { transition: box-shadow .15s ease; }
-    .chevron { transition: transform .15s ease; }
-  }
+/* ── App-laag: accentpresets ────────────────────────────
+   Zet één preset op <html data-accent="…">, of definieer --app-accent* zelf in je app. */
+:root[data-accent="blauw"]  { --app-accent: #355fd6; --app-accent-dark: #6c93ff; --app-accent-ink-dark: #071230; }
+:root[data-accent="kobalt"] { --app-accent: #2f4bff; --app-accent-dark: #7c93ff; --app-accent-ink-dark: #0b1022; }
+:root[data-accent="teal"]   { --app-accent: #0e7c86; --app-accent-dark: #3fc9c0; --app-accent-ink-dark: #04201f; }
+:root[data-accent="violet"] { --app-accent: #6a4fd6; --app-accent-dark: #a08cff; --app-accent-ink-dark: #160c3a; }
+:root[data-accent="inkt"]   { --app-accent: #141518; --app-accent-dark: #f2f2f0; --app-accent-ink-dark: #0b0b0c; }
+/* Design · basis en componenten · v2.3 (2026-11-29)
+   Vereist tokens.css. Neem alleen over wat je app gebruikt. */
 
-  /* ---------- Header ---------- */
-  header.top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  header.top .title-block h1 {
-    font-size: 22px;
-    margin: 0 0 2px;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  header.top .title-block p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 13.5px;
-  }
-  header.top .header-actions { display: flex; align-items: center; gap: 8px; }
-  .sync-badge {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; color: var(--text-muted);
-    border: 1px solid var(--border); border-radius: 999px;
-    padding: 6px 11px; background: var(--bg-surface);
-    white-space: nowrap;
-  }
-  .sync-badge svg { flex-shrink: 0; }
-  .icon-btn {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12.5px; font-weight: 600;
-    border: 1px solid var(--border); border-radius: 999px;
-    padding: 7px 12px; background: var(--bg-surface); color: var(--text-primary);
-    cursor: pointer;
-  }
-  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .icon-btn:disabled { opacity: .6; cursor: default; }
-  .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 var(--fs-base)/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4, p, figure { margin: 0; font-weight: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-sm); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
 
-  .card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-  }
+/* ── Layout ────────────────────────────────────────────── */
+.page { max-width: var(--w-page); margin: 0 auto; padding: 0 var(--gutter) var(--s-10); }
+.page.narrow { max-width: var(--w-app); }
+.row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.stack > * + * { margin-top: var(--s-4); }
+.auto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--min, 220px), 1fr)); gap: var(--s-6); }
+.section { margin-top: var(--s-9); }
+.rule { border: 0; border-top: 1px solid var(--hair); margin: 0; }
 
-  /* ---------- Toolbar ---------- */
-  .toolbar { padding: 12px 16px; }
-  .toolbar-row {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; flex-wrap: wrap;
-  }
-  .segmented {
-    display: flex; gap: 4px; background: var(--bg-surface-2);
-    padding: 3px; border-radius: 10px; border: 1px solid var(--border);
-  }
-  .segmented button {
-    border: none; background: transparent; color: var(--text-secondary);
-    font-size: 12.5px; padding: 7px 12px; border-radius: 8px;
-    cursor: pointer; font-family: inherit;
-  }
-  .segmented button.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
-  .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .range-inputs { display: flex; align-items: center; gap: 6px; }
-  .range-inputs input[type="date"] {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; padding: 6px 7px; border-radius: 7px;
-    border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text-primary);
-  }
-  .range-inputs .sep { color: var(--text-muted); font-size: 12px; }
-  .settings-toggle {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12.5px; font-weight: 600;
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 7px 12px; background: var(--bg-surface-2); color: var(--text-primary);
-    cursor: pointer;
-  }
-  .settings-toggle.unset { color: var(--status-critical); border-color: var(--status-critical); }
-  .settings-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+/* ── Tekst ─────────────────────────────────────────────── */
+.brand { font-size: var(--fs-base); font-weight: 600; letter-spacing: var(--tr-caps); text-transform: uppercase; }
+.display { font-family: var(--font-display); font-size: var(--fs-4xl); font-weight: 500; line-height: 1.04; letter-spacing: var(--tr-display); text-wrap: balance; }
+.title { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 500; line-height: 1.2; letter-spacing: var(--tr-title); }
+.label { font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+.lede { font-size: var(--fs-xl); line-height: 1.5; color: var(--ink-2); max-width: var(--w-text); text-wrap: pretty; }
+.small { font-size: var(--fs-sm); }
+.muted { color: var(--ink-3); }
+.mono { font-family: var(--mono); font-size: .93em; }
+.unknown { color: var(--ink-3); font-style: italic; }   /* "onbekend": nooit een gok tonen */
+.pos { color: var(--pos); } .neg { color: var(--neg); }
 
-  .settings-panel {
-    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
-    display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-end;
-  }
-  .field-group { display: flex; flex-direction: column; gap: 6px; }
-  .field-group label {
-    font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted);
-  }
-  .field-group input[type="number"],
-  .field-group input[type="date"],
-  .field-group input[type="time"],
-  .field-group input[type="text"] {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 14px; padding: 7px 9px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text-primary);
-    width: 110px;
-  }
-  .field-group input[type="text"] { font-family: inherit; width: 200px; }
-  .field-group input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .rule-note { font-size: 12px; color: var(--text-muted); max-width: 42ch; line-height: 1.5; margin: 0; }
-  .rule-note b { color: var(--text-secondary); font-weight: 600; }
+/* Getallen: groot en dun */
+.num-hero { font-size: var(--fs-hero); font-weight: 300; line-height: 1; letter-spacing: var(--tr-hero); white-space: nowrap; }
+.num-lg { font-size: var(--fs-3xl); font-weight: 300; line-height: 1.1; letter-spacing: -.03em; white-space: nowrap; }
+.num-hero .cur, .num-lg .cur { font-size: .46em; vertical-align: .72em; letter-spacing: 0; color: var(--ink-2); margin-right: .1em; }
+.num-lg .cur { font-size: .55em; vertical-align: .5em; }
 
-  /* ---------- Hero panel ---------- */
-  .swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-  .hero-panel {
-    position: relative; border-radius: 28px; overflow: hidden;
-    background:
-      radial-gradient(120% 160% at 85% -10%, rgba(53,224,176,0.35) 0%, rgba(53,224,176,0.08) 32%, transparent 58%),
-      radial-gradient(90% 120% at 0% 110%, rgba(59,130,246,0.18) 0%, transparent 55%),
-      #0a1512;
-    box-shadow: 0 20px 50px rgba(10,21,18,0.35);
-    padding: 30px 32px 26px;
-  }
-  .hero-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-  .hero-period-label { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: .09em; }
-  .hero-live { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.4); }
-  .hero-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #35e0b0; box-shadow: 0 0 8px 1px #35e0b0; }
-  .hero-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: center; }
-  @media (max-width: 760px) { .hero-grid { grid-template-columns: 1fr; } .hero-ring-wrap { justify-content: flex-start !important; margin-top: 10px; } }
-  .hero-amount-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-  .hero-amount { font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: #ffffff; font-variant-numeric: tabular-nums; }
-  .hero-amount.down { color: #ff9a9a; }
-  .hero-amount .cents { color: rgba(255,255,255,0.4); font-size: 0.55em; }
-  .hero-trend {
-    display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700;
-    color: #0a1512; background: #35e0b0; padding: 5px 11px; border-radius: 999px;
-    box-shadow: 0 0 16px rgba(53,224,176,0.45); white-space: nowrap;
-  }
-  .hero-trend.down { color: #3a0c0c; background: #ff9a9a; box-shadow: 0 0 16px rgba(255,154,154,0.4); }
-  .hero-spark-wrap { margin-top: 18px; }
-  .hero-spark-caption { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
-  .hero-ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; gap: 10px; }
-  .hero-ring-legend { display: flex; gap: 14px; font-size: 11.5px; }
-  .hero-ring-legend span { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.55); }
-  .hero-ring-legend .dot { width: 8px; height: 8px; border-radius: 2px; }
-  .hero-ring-glow { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(53,224,176,0.35) 0%, transparent 68%); filter: blur(6px); }
-  .hero-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-  @media (max-width: 480px) { .hero-chips { grid-template-columns: 1fr; } }
-  .hero-chip { display: flex; align-items: center; gap: 13px; border-radius: 16px; padding: 13px 16px; }
-  .hero-chip.cost { background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.22); }
-  .hero-chip.revenue { background: rgba(53,224,176,0.12); border: 1px solid rgba(53,224,176,0.22); }
-  .hero-chip-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .hero-chip-icon.cost { background: #3b82f6; box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
-  .hero-chip-icon.revenue { background: #1fbf8f; box-shadow: 0 4px 12px rgba(31,191,143,0.4); }
-  .hero-chip-label { font-size: 10.5px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: .05em; }
-  .hero-chip-value { font-size: 19px; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums; }
+/* Sectiekop: klein label links, toelichting rechts */
+.sh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4); }
+.sh h2 { font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+.sh .aside { font-size: var(--fs-sm); color: var(--ink-3); }
 
-  /* ---------- Analyse toggle ---------- */
-  .analysis-toggle {
-    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
-    font-size: 13px; font-weight: 600; color: var(--text-secondary);
-    background: var(--bg-surface); border: 1px dashed var(--border); border-radius: 14px;
-    padding: 12px; cursor: pointer; font-family: inherit;
-  }
-  .analysis-toggle:hover { border-color: var(--accent); color: var(--accent); }
-  .analysis-toggle .chevron { transition: transform .15s ease; }
-  .analysis-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-  #analysis-section { display: flex; flex-direction: column; gap: 16px; }
+/* ── Iconen ────────────────────────────────────────────── */
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -5px; }
+.ico.sm { width: 16px; height: 16px; vertical-align: -3px; }
+.ico.lg { width: 28px; height: 28px; stroke-width: 1.4; }
 
-  /* ---------- Tertiary row ---------- */
-  .tert-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  @media (max-width: 760px) { .tert-row { grid-template-columns: 1fr; } }
-  .tert-row .card { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-  .tert-row .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); }
-  .tert-row .stat-value { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 700; }
-  .tert-row .stat-sub { font-size: 11.5px; color: var(--text-muted); }
-  .split-pct-row { display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .split-bar { height: 6px; border-radius: 3px; overflow: hidden; display: flex; background: var(--bg-surface-2); }
+/* ── Header ────────────────────────────────────────────── */
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); height: 64px; }
+.app-header .right { display: flex; align-items: center; gap: var(--s-3); font-size: var(--fs-sm); color: var(--ink-3); }
+.app-header.sticky { position: sticky; top: 0; z-index: var(--z-sticky); background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 
-  /* ---------- Chart ---------- */
-  .chart-card { padding: 18px 20px 14px; }
-  .chart-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
-  }
-  .chart-head h2 { font-size: 14px; margin: 0; }
-  .legend { display: flex; gap: 14px; }
-  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
-  .legend-dash { width: 14px; height: 2px; background: var(--text-primary); display: inline-block; }
-  .chart-body { display: flex; gap: 8px; }
-  .chart-axis {
-    display: flex; flex-direction: column; justify-content: space-between;
-    height: 140px; padding-bottom: 22px; font-size: 10.5px; color: var(--text-muted);
-    text-align: right; min-width: 32px;
-  }
-  .chart-scroll { overflow-x: auto; flex: 1; }
-  .chart-plot {
-    display: flex; align-items: flex-end; gap: 18px; min-height: 162px;
-    padding: 0 4px 0; position: relative;
-    background-image: repeating-linear-gradient(to top, var(--grid-line) 0, var(--grid-line) 1px, transparent 1px, transparent 25%);
-  }
-  .month-group { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 46px; }
-  .bars { display: flex; align-items: flex-end; gap: 3px; height: 140px; }
-  .bar { width: 14px; border-radius: 3px 3px 1px 1px; min-height: 2px; }
-  .bar.cost { background: var(--series-cost); }
-  .bar.revenue { background: var(--series-revenue); }
-  .month-net { font-size: 10.5px; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .month-label { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
-  .month-group.current .month-label { color: var(--text-primary); font-weight: 700; }
-  .empty-note { color: var(--text-muted); font-size: 13px; padding: 20px 4px; }
+/* Status: stip + tekst ("Live · bijgewerkt 09:27") */
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); } .dot.plan { background: var(--plan); }
+.dot.pulse { animation: pulse 2s var(--ease-io) infinite; }
 
-  /* ---------- Table card ---------- */
-  .table-card { padding: 18px 20px 20px; }
-  .table-head {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
-  }
-  .table-head h2 { font-size: 14px; margin: 0; }
-  .table-head h2 .count { font-weight: 500; color: var(--text-muted); }
-  .ghost-btn {
-    font-family: inherit; font-size: 12.5px; padding: 7px 12px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text-secondary);
-    cursor: pointer;
-  }
-  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .ghost-btn:disabled { opacity: .6; cursor: default; }
-  .primary-btn {
-    font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 8px 14px;
-    border-radius: 8px; border: 1px solid transparent; background: var(--accent); color: var(--accent-ink);
-    cursor: pointer; display: flex; align-items: center; gap: 6px;
-  }
-  .primary-btn:hover { filter: brightness(1.05); }
+/* ── Knoppen ───────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: var(--ctl-lg); padding: 0 18px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-size: var(--fs-base); font-weight: 500; white-space: nowrap; text-decoration: none;
+  transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+}
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.btn.quiet { background: var(--track); border-color: transparent; }
+.btn.quiet:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.btn.danger:hover { border-color: var(--bad); }
+.btn.sm { height: var(--ctl-sm); padding: 0 14px; font-size: var(--fs-md); }
+.btn.block { display: flex; width: 100%; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
-  .add-form {
-    display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;
-    padding: 12px; margin-bottom: 14px; background: var(--bg-surface-2);
-    border-radius: 10px; border: 1px solid var(--border);
-  }
-  .add-form .field-group input { width: 110px; }
-  .add-form .field-group.note { flex: 1; min-width: 160px; }
-  .add-form .field-group.note input { width: 100%; }
+.icon-btn { width: var(--ctl-sm); height: var(--ctl-sm); border-radius: 50%; display: inline-grid; place-items: center; color: var(--ink-2); flex: none; transition: background var(--t-fast), color var(--t-fast); }
+.icon-btn:hover { background: var(--track); color: var(--ink); }
+.icon-btn .ico { width: 18px; height: 18px; vertical-align: 0; }
+.icon-btn.lg { width: var(--ctl-lg); height: var(--ctl-lg); }
 
-  .table-scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  thead th {
-    text-align: right; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em;
-    color: var(--text-muted); font-weight: 600; padding: 6px 10px;
-    border-bottom: 1px solid var(--border); white-space: nowrap;
-  }
-  thead th.left, tbody td.left { text-align: left; }
-  tbody td {
-    padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--grid-line);
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  tbody tr:hover { background: var(--bg-surface-2); }
-  .time-cell .duration { display: block; font-size: 11px; color: var(--text-muted); font-weight: 400; }
-  .split-cell { display: flex; align-items: center; gap: 7px; min-width: 130px; }
-  .split-cell .split-bar { flex: 1; min-width: 50px; }
-  .split-cell .split-pct { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
-  .badge {
-    display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
-    padding: 3px 9px; border-radius: 999px; cursor: default;
-  }
-  .badge.auto { background: var(--badge-auto-bg); color: var(--badge-auto-ink); }
-  .badge.manual { background: var(--badge-manual-bg); color: var(--badge-manual-ink); }
-  .badge.reconstructed { background: var(--badge-recon-bg); color: var(--badge-recon-ink); }
-  .del-btn {
-    border: none; background: none; color: var(--text-muted); cursor: pointer;
-    font-size: 13px; padding: 2px 6px; border-radius: 6px;
-  }
-  .del-btn:hover { color: var(--status-critical); background: var(--bg-surface-2); }
-  .good { color: var(--status-good); }
-  .critical { color: var(--status-critical); }
-  .show-more-btn {
-    margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--accent);
-    background: none; border: none; padding: 4px 0; cursor: pointer;
-  }
-  .undo-toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--text-primary); color: var(--bg-surface);
-    padding: 9px 16px; border-radius: 9px; font-size: 13px;
-    display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow);
-  }
-  .undo-toast button {
-    background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer;
-    font-size: 13px; font-family: inherit;
-  }
-  .help-text { font-size: 11.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+/* ── Segmentknop (wissel tussen weergaven) ─────────────── */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: var(--track); }
+.seg button { height: calc(var(--ctl) - 6px); padding: 0 14px; border-radius: var(--r-pill); font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); transition: background var(--t-med) var(--ease), color var(--t-med); }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* ── Chips (filters, meerdere tegelijk) ────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl); padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: var(--fs-md); font-weight: 500; transition: color var(--t-fast), background var(--t-med), border-color var(--t-fast); }
+.chip:hover { border-color: var(--ink); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip .n { font-size: var(--fs-xs); opacity: .7; }
+
+/* Pil-select (peilmoment, periode) */
+.pill-select { position: relative; display: inline-block; }
+.pill-select select { appearance: none; -webkit-appearance: none; height: var(--ctl-sm); padding: 0 30px 0 14px; border: 0; border-radius: var(--r-pill); background: var(--track); font-size: var(--fs-sm); font-weight: 500; color: var(--ink); cursor: pointer; }
+.pill-select::after { content: ""; position: absolute; right: 13px; top: 50%; width: 5px; height: 5px; border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+
+/* ── Tags en tellers ───────────────────────────────────── */
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; background: var(--track); color: var(--ink-2); }
+.tag.good { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.tag.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.tag.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.tag.plan { color: var(--plan); background: color-mix(in srgb, var(--plan) 14%, transparent); }
+.tag.accent { color: var(--accent); background: var(--accent-soft); }
+.tag.outline { background: none; border: 1px solid var(--hair); }
+.count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--bad); color: #fff; font-size: var(--fs-xs); font-weight: 600; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: var(--r-xs); flex: none; background: var(--c, var(--ink-3)); }
+
+/* ── Invoer ────────────────────────────────────────────── */
+.field { display: flex; align-items: center; gap: var(--s-2); height: var(--ctl-lg); padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink-3); transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+.field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--ink); }
+.field input::placeholder { color: var(--ink-3); }
+.field kbd { font: var(--fs-xs) var(--mono); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 6px; }
+.field:focus-within kbd { display: none; }
+.input { width: 100%; padding: 10px 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); outline: none; transition: border-color var(--t-fast), box-shadow var(--t-fast); }
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.form-row { display: grid; gap: 6px; }
+.form-row > label { font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
+.form-row .help { font-size: var(--fs-sm); color: var(--ink-3); }
+
+/* Schakelaar */
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: var(--fs-md); }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .track { width: 36px; height: 22px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 18%, transparent); position: relative; transition: background var(--t-med) var(--ease); flex: none; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform var(--t-med) var(--ease); }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(14px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ── Meldingen ─────────────────────────────────────────── */
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--r-md); background: var(--track); color: var(--ink-2); font-size: var(--fs-md); }
+.notice.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.notice.bad { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--ink); }
+.notice.accent { background: var(--accent-soft); color: var(--ink); }
+.notice .ico { flex: none; margin-top: 1px; vertical-align: 0; width: 18px; height: 18px; }
+.notice summary { cursor: pointer; }
+.notice b { font-weight: 600; }
+
+/* ── Vlakken ───────────────────────────────────────────── */
+.panel { background: var(--surface); border-radius: var(--r-lg); padding: var(--s-5); }
+.panel.flat { background: none; border: 1px solid var(--hair); }
+.glass { background: var(--glass); border: 1px solid var(--line); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+
+/* Kerncijfer: label boven, getal eronder */
+.stat { display: grid; gap: 6px; align-content: start; }
+.stat .k { font-size: var(--fs-md); color: var(--ink-2); }
+.stat .v { font-size: var(--fs-3xl); font-weight: 300; letter-spacing: -.03em; line-height: 1.1; }
+.stat .d { font-size: var(--fs-sm); color: var(--ink-3); }
+
+/* Lijst met haarlijnen */
+.list { list-style: none; margin: 0; padding: 0; }
+.list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: 12px 0; border-top: 1px solid var(--hair); }
+.list > li:last-child { border-bottom: 1px solid var(--hair); }
+.list .main { display: grid; gap: 2px; min-width: 0; }
+.list .sub { font-size: var(--fs-sm); color: var(--ink-3); }
+.list.interactive > li { margin: 0 calc(-1 * var(--s-3)); padding-inline: var(--s-3); border-radius: var(--r-md); cursor: pointer; transition: background var(--t-fast); }
+.list.interactive > li:hover { background: var(--surface-2); }
+
+/* Tegel: icoon op een vlak in de kleur van een entiteit of app.
+   --c is de kleur, --c-ink de icoonkleur op de volle tegel. Zonder --c is hij neutraal. */
+.tile { width: var(--ctl); height: var(--ctl); border-radius: var(--r-md); display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--c, var(--ink-3)) 14%, transparent); color: var(--c, var(--ink-2));
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-med) var(--ease); }
+.tile .ico { vertical-align: 0; }
+.tile.solid { background: var(--c, var(--ink)); color: var(--c-ink, var(--bg)); }
+.tile.lg { width: 44px; height: 44px; border-radius: 12px; }
+
+/* Link-rij: een rij in een .list die naar iets anders gaat (een app, een pagina, een detail).
+   Hover en toetsenbordfocus geven dezelfde reactie: het vlak licht op, de tegel wordt vol
+   en kantelt licht, de pijl schuift mee. Hover alleen op apparaten met een muis. */
+.list > li:has(> .link-row) { padding: 0; }
+.link-row { display: flex; align-items: flex-start; gap: var(--s-4); width: 100%; margin: 0 calc(-1 * var(--s-3)); padding: var(--s-4) var(--s-3); box-sizing: content-box; border-radius: var(--r-md); color: inherit; text-decoration: none; transition: background var(--t-fast), transform var(--t-fast); }
+.link-row .main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.link-row .name { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; font-size: var(--fs-lg); font-weight: 500; letter-spacing: -.005em; }
+.link-row .desc { color: var(--ink-2); text-wrap: pretty; }
+.link-row .meta { display: flex; flex-wrap: wrap; gap: 2px var(--s-3); margin-top: var(--s-1); font-size: var(--fs-sm); color: var(--ink-3); }
+.link-row .meta span { display: inline-flex; align-items: center; gap: 5px; }
+.link-row .go { flex: none; margin-top: 8px; color: var(--ink-3); transition: color var(--t-fast), transform var(--t-med) var(--ease); }
+.link-row.off { opacity: .72; }
+@media (hover: hover) {
+  a.link-row:hover { background: var(--surface-2); }
+  a.link-row:hover .tile { background: var(--c, var(--ink)); color: var(--c-ink, var(--bg)); transform: rotate(-6deg) scale(1.06); }
+  a.link-row:hover .go { color: var(--ink); transform: translate(2px, -2px); }
+}
+a.link-row:focus-visible { outline-offset: 0; background: var(--surface-2); }
+a.link-row:focus-visible .tile { background: var(--c, var(--ink)); color: var(--c-ink, var(--bg)); transform: rotate(-6deg) scale(1.06); }
+a.link-row:focus-visible .go { color: var(--ink); transform: translate(2px, -2px); }
+a.link-row:active { transform: scale(.99); }
+@media (max-width: 520px) {
+  .link-row { gap: var(--s-3); }
+  .link-row .go { display: none; }
+}
+
+/* Compacte link-rij: voor overzichten met veel items (launcher, index).
+   Altijd twee regels: naam (met eventueel een tag) en één regel uitleg die afbreekt met "…". */
+.tile.sm { width: var(--ctl-sm); height: var(--ctl-sm); border-radius: var(--r-sm); }
+.tile.sm .ico { width: 18px; height: 18px; }
+.link-row.compact { align-items: center; gap: var(--s-3); padding: 10px var(--s-3); }
+.link-row.compact .main { gap: 0; }
+.link-row.compact .name { font-size: var(--fs-base); flex-wrap: nowrap; min-width: 0; }
+.link-row.compact .name .tag { height: 18px; padding: 0 7px; font-size: var(--fs-xs); }
+.link-row.compact .desc { font-size: var(--fs-sm); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-row.compact .go { margin-top: 0; }
+@media (max-width: 520px) { .link-row.compact .go { display: block; } }
+
+/* Inklapbare sectie: wat je zelden gebruikt, met dezelfde kop als een gewone sectie (.sh).
+   <details class="fold"><summary class="sh"><h2>…</h2><span class="aside">2</span></summary>…</details> */
+.fold > summary { list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { display: inline-flex; align-items: center; gap: 6px; transition: color var(--t-fast); }
+.fold > summary h2::after { content: ""; width: 5px; height: 5px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform var(--t-med) var(--ease), margin var(--t-med) var(--ease); }
+.fold[open] > summary h2::after { transform: rotate(225deg); margin-top: 3px; }
+.fold > summary:hover h2 { color: var(--ink); }
+
+/* App-kaart: een tegel voor een app of tool in een launcher (zoals Hub).
+   Vaste opbouw, zodat alle kaarten even hoog zijn: kleurtegel en status boven,
+   naam en twee regels uitleg, onderaan één regel feiten. Kleur via --c en --c-ink. */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--min, 180px), 1fr)); gap: var(--s-3); }
+.app-card { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-4); min-width: 0; padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--hair); color: inherit; text-decoration: none; transition: border-color var(--t-fast), transform var(--t-med) var(--ease); }
+.app-card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-2); }
+.app-card .tile { background: var(--c, var(--ink)); color: var(--c-ink, var(--bg)); }
+.app-card .body { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.app-card .name { font-size: var(--fs-lg); font-weight: 500; letter-spacing: -.01em; }
+.app-card .desc { font-size: var(--fs-md); color: var(--ink-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: calc(2 * 1.45em); }
+.app-card .facts { display: flex; align-items: center; gap: var(--s-3); min-width: 0; padding-top: var(--s-3); border-top: 1px solid var(--hair); font-size: var(--fs-sm); color: var(--ink-3); }
+.app-card .facts span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-card .facts .ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 5px; }
+.app-card .go { color: var(--ink-3); transition: color var(--t-fast), transform var(--t-med) var(--ease); }
+.app-card .facts .go { flex: none; overflow: visible; margin-left: auto; }
+.app-card.off { background: none; border-style: dashed; border-color: var(--line); }
+.app-card.off .tile { background: var(--track); color: var(--ink-3); }
+.app-card.off .name { color: var(--ink-2); }
+@media (hover: hover) {
+  a.app-card:hover { border-color: color-mix(in srgb, var(--c, var(--ink)) 45%, transparent); transform: translateY(-2px); }
+  a.app-card:hover .tile { transform: rotate(-6deg) scale(1.06); }
+  a.app-card:hover .go { color: var(--ink); transform: translate(2px, -2px); }
+}
+a.app-card:focus-visible { outline-offset: 2px; border-color: color-mix(in srgb, var(--c, var(--ink)) 45%, transparent); }
+a.app-card:focus-visible .tile { transform: rotate(-6deg) scale(1.06); }
+a.app-card:active { transform: scale(.985); }
+@media (max-width: 520px) {
+  .app-card { padding: var(--s-3); gap: var(--s-3); }
+  .app-card .name { font-size: var(--fs-base); }
+  .app-card .desc { font-size: var(--fs-sm); }
+}
+
+/* Tabel */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
+.table th { text-align: left; font-size: var(--fs-sm); font-weight: 500; color: var(--ink-3); padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--hair); }
+.table th:first-child, .table td:first-child { padding-left: 0; }
+.table .num { text-align: right; }
+.table tbody tr:hover td { background: var(--surface-2); }
+.table th[aria-sort] { cursor: pointer; }
+.table th[aria-sort="ascending"]::after { content: " ↑"; }
+.table th[aria-sort="descending"]::after { content: " ↓"; }
+
+/* ── Menu, popover, tooltip ────────────────────────────── */
+.menu { min-width: 220px; padding: 6px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.menu button, .menu a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: var(--r-md); text-align: left; text-decoration: none; font-size: var(--fs-base); }
+.menu button:hover, .menu a:hover, .menu .kb { background: var(--surface-2); }
+.menu .ico { color: var(--ink-3); }
+.menu hr { border: 0; border-top: 1px solid var(--hair); margin: 6px 0; }
+.tip { display: inline-block; padding: 3px 9px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; pointer-events: none; }
+
+/* ── Zijpaneel (detail) ────────────────────────────────── */
+.scrim { position: fixed; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--t-slow) var(--ease); z-index: var(--z-sheet); }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); box-shadow: var(--shadow); z-index: calc(var(--z-sheet) + 1); transform: translateX(100%); transition: transform var(--t-slow) var(--ease); overflow-y: auto; padding: var(--s-5) var(--s-6) var(--s-8); }
+.sheet.open { transform: none; }
+.sheet header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-5); }
+
+/* ── Staten ────────────────────────────────────────────── */
+.skel { background: var(--track); border-radius: var(--r-sm); animation: pulse 1.6s var(--ease-io) infinite; min-height: 1em; }
+.empty { display: grid; justify-items: center; gap: var(--s-2); padding: var(--s-9) var(--s-4); text-align: center; color: var(--ink-2); }
+.empty .ico { width: 28px; height: 28px; color: var(--ink-3); stroke-width: 1.4; }
+.empty b { color: var(--ink); font-weight: 500; font-size: var(--fs-lg); }
+.empty p { max-width: 40ch; font-size: var(--fs-md); }
+
+/* ── Grafieken (inline SVG) ────────────────────────────── */
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .ax { font-size: var(--fs-xs); fill: var(--ink-3); }
+.chart .grid { stroke: var(--hair); stroke-width: 1; }
+.chart .ann { font-size: var(--fs-xs); fill: var(--ink-2); }
+.chart .ann-v { font-size: var(--fs-sm); font-weight: 500; fill: var(--ink); }
+.chart .main { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .second { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; }
+.chart .estimate { stroke-dasharray: 4 4; }
+.hatch { background-image: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in srgb, var(--bg) 60%, transparent) 3px 5px); }
+.bar { display: flex; height: 12px; border-radius: var(--r-pill); overflow: hidden; gap: 2px; background: var(--track); }
+.bar > span { height: 100%; background: var(--c, var(--ink-3)); transition: opacity var(--t-med); }
+.meter { height: 6px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: inherit; background: var(--c, var(--accent)); }
+
+/* ── Beweging ──────────────────────────────────────────── */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 50% { opacity: .45; } }
+.rise { animation: rise var(--t-slow) var(--ease) both; }
+
+/* ── Charge ───────────────────────────────────────────── */
+/* Series bound once to Design data colours (see register in richtlijnen §14) */
+:root { --c-kosten: var(--d-orange); --c-vergoeding: var(--d-green); --c-piek: var(--d-violet); --c-dal: var(--d-blue); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.notices { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); }
+.notices:empty { display: none; }
+.notice .act { margin-left: auto; flex: none; }
+.notice p + p { margin-top: 4px; }
+.mstatus { display: none; margin: -8px 0 var(--s-4); }
+
+.l1 { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s-9); align-items: start; padding-top: var(--s-5); }
+.period { margin-top: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.linkish { color: var(--accent); font-size: var(--fs-sm); font-weight: 500; }
+.linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
+.range { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); max-width: 380px; }
+.range .input { padding: 7px 12px; font-size: var(--fs-md); }
+.range span { color: var(--ink-3); font-size: var(--fs-sm); }
+.answer { margin-top: var(--s-7); }
+.ref { margin-top: var(--s-3); font-size: var(--fs-md); color: var(--ink-2); min-height: 1.4em; }
+.breakdown { margin-top: var(--s-5); display: grid; gap: 8px; max-width: 380px; }
+.breakdown div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font-size: var(--fs-base); padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+.breakdown div:last-child { border: 0; }
+.breakdown span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.breakdown b { font-weight: 500; }
+.story { margin-top: var(--s-5); font-size: var(--fs-xl); line-height: 1.45; color: var(--ink-2); max-width: 34ch; text-wrap: pretty; }
+.story b { color: var(--ink); font-weight: 500; }
+.nw { white-space: nowrap; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.chart-cap { margin-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chart .neg-t { fill: var(--neg); }
+
+.split { margin-top: var(--s-9); }
+.split-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-6); margin-top: var(--s-5); }
+.stat .k { display: inline-flex; align-items: center; gap: 8px; }
+.rates-list { font-size: var(--fs-base); line-height: 1.8; }
+.rates-list b { font-weight: 500; }
+
+.sessions { margin-top: var(--s-9); }
+.table td { vertical-align: middle; }
+.table .when small { display: block; color: var(--ink-3); font-size: var(--fs-xs); }
+.pd { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pd .bar { width: 64px; height: 6px; }
+.pd .hatch { opacity: .7; }
+.pd small { font-size: var(--fs-sm); color: var(--ink-3); }
+.table .act-col { width: 1%; text-align: right; }
+.more { margin-top: var(--s-4); }
+.foot { margin-top: var(--s-8); max-width: var(--w-text); }
+
+.sheet .stack { margin-top: 0; }
+.sheet .rule-note { font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.55; }
+.sheet .rule-note b { color: var(--ink-2); font-weight: 500; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: var(--s-3); padding: 6px 6px 6px 16px; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-size: var(--fs-md); box-shadow: var(--shadow); }
+.toast button { height: 30px; padding: 0 12px; border-radius: var(--r-pill); color: var(--bg); font-weight: 500; background: color-mix(in srgb, var(--bg) 16%, transparent); }
+.toast button:hover { background: color-mix(in srgb, var(--bg) 26%, transparent); }
+
+@media (max-width: 900px) {
+  .l1 { grid-template-columns: 1fr; gap: var(--s-8); }
+  .split-cols { grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .split-cols .rates { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .app-header .status { display: none; }
+  .mstatus { display: flex; }
+  .hide-sm { display: none; }
+  .seg { display: flex; }
+  .seg button { flex: 1; padding: 0 6px; white-space: nowrap; }
+  .answer { margin-top: var(--s-6); }
+  .num-hero { font-size: 60px; }
+  .pd .bar { width: 44px; }
+  .pd small { display: none; }
+}
 </style>
+<script>
+/* Design · hulpscripts · v2.3 (2026-11-29)
+   Gewoon script, geen module en geen buildstap: plak inline of laad met <script src>.
+   Alles hangt onder window.Design: Design.theme, Design.fmt, Design.icon, Design.icons. */
+(function () {
+  const B = (window.Design = window.Design || {});
+
+  /* ── Thema ───────────────────────────────────────────────
+     Volgt het systeem; de knop wisselt licht ↔ donker en onthoudt dat per app.
+     Design.theme.init('balance') vroeg in <head> aanroepen voorkomt een flits. */
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+  };
+  B.theme = {
+    key: 'design-theme',
+    init(app) {
+      if (app) this.key = app + '-theme';
+      const saved = store.get(this.key);
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    },
+    current() {
+      const set = document.documentElement.dataset.theme;
+      if (set) return set;
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    },
+    toggle() {
+      const next = this.current() === 'dark' ? 'light' : 'dark';
+      const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (next === sys) { delete document.documentElement.dataset.theme; store.set(this.key, null); }
+      else { document.documentElement.dataset.theme = next; store.set(this.key, next); }
+      document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      return next;
+    },
+  };
+
+  /* ── Getallen en datums (NL) ─────────────────────────────
+     Minteken staat vóór het euroteken: -€ 17,7k. Percentages met één decimaal. */
+  const nf = (o) => new Intl.NumberFormat('nl-NL', o);
+  const eur0 = nf({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const eur2 = nf({ style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n0 = nf({ maximumFractionDigits: 0 });
+  const n1 = nf({ minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nbsp = (s) => s.replace(/ /g, ' ');
+  const sign = (v, plus) => (v < 0 ? '-' : plus && v > 0 ? '+' : '');
+
+  B.fmt = {
+    /* € 551.786 · eur(v, { cents: true }) → € 551.786,41 · { plus: true } → +€ 3.100 */
+    eur(v, { cents = false, plus = false } = {}) {
+      if (v == null || isNaN(v)) return '–';
+      return sign(v, plus) + nbsp((cents ? eur2 : eur0).format(Math.abs(v)));
+    },
+    /* Compact voor grafieken: € 451k · -€ 17,7k · € 1,2 mln */
+    eurCompact(v, { plus = false } = {}) {
+      if (v == null || isNaN(v)) return '–';
+      const a = Math.abs(v);
+      let s;
+      if (a >= 1e6) s = n1.format(a / 1e6) + ' mln';
+      else if (a >= 1e5) s = n0.format(a / 1e3) + 'k';
+      else if (a >= 1e3) s = n1.format(a / 1e3).replace(/,0$/, '') + 'k';
+      else s = n0.format(a);
+      return sign(v, plus) + '€ ' + s;
+    },
+    /* 4,2% · pct(0.042, { ratio: true }) · { plus: true } → +4,2% */
+    pct(v, { ratio = false, plus = false } = {}) {
+      if (v == null || isNaN(v)) return '–';
+      const x = ratio ? v * 100 : v;
+      return sign(x, plus) + n1.format(Math.abs(x)) + '%';
+    },
+    num(v, d = 0) {
+      if (v == null || isNaN(v)) return '–';
+      return sign(v) + nf({ minimumFractionDigits: d, maximumFractionDigits: d }).format(Math.abs(v));
+    },
+    /* Datums: kort "21 nov" · lang "21 november 2026" · maand "oktober 2026" · tijd "09:27" · dag "maandag" */
+    date(d, stijl = 'kort') {
+      d = d instanceof Date ? d : new Date(d);
+      const o = {
+        kort: { day: 'numeric', month: 'short' },
+        lang: { day: 'numeric', month: 'long', year: 'numeric' },
+        maand: { month: 'long', year: 'numeric' },
+        maandKort: { month: 'short', year: '2-digit' },
+        tijd: { hour: '2-digit', minute: '2-digit' },
+        dag: { weekday: 'long' },
+        dagDatum: { weekday: 'long', day: 'numeric', month: 'long' },
+      }[stijl];
+      return new Intl.DateTimeFormat('nl-NL', o).format(d).replace(/\.$/, '').replace('.', '');
+    },
+    /* "zojuist", "5 min geleden", "vandaag 09:27", "gisteren 18:00", "21 nov" */
+    ago(d, now = new Date()) {
+      d = d instanceof Date ? d : new Date(d);
+      const min = Math.round((now - d) / 60000);
+      if (min < 1) return 'zojuist';
+      if (min < 60) return min + ' min geleden';
+      const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+      const diff = Math.round((day(now) - day(d)) / 864e5);
+      if (diff === 0) return 'vandaag ' + B.fmt.date(d, 'tijd');
+      if (diff === 1) return 'gisteren ' + B.fmt.date(d, 'tijd');
+      return B.fmt.date(d, 'kort');
+    },
+  };
+
+  /* ── Iconen ──────────────────────────────────────────────
+     24×24, lijn 1.6, ronde uiteinden. Design.icon('search') geeft een <svg>-string.
+     <i data-icon="search"></i> wordt door Design.icons.mount() vervangen. */
+  const dotC = (x, y) => `<circle cx="${x}" cy="${y}" r="1.2" fill="currentColor" stroke="none"/>`;
+  const P = {
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    'chevron-down': '<path d="M6 9l6 6 6-6"/>',
+    'chevron-up': '<path d="M6 15l6-6 6 6"/>',
+    'chevron-left': '<path d="M15 6l-6 6 6 6"/>',
+    'chevron-right': '<path d="M9 6l6 6-6 6"/>',
+    'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/>' + dotC(12, 7.8),
+    alert: '<path d="M12 4.5l8.5 15h-17z"/><path d="M12 10v4"/>' + dotC(12, 16.8),
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    chart: '<path d="M4 4v16h16"/><path d="M7.5 15l4-4 3 3 5-6"/>',
+    bars: '<path d="M6 20V11M12 20V5M18 20v-6"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/>' + dotC(4.5, 6) + dotC(4.5, 12) + dotC(4.5, 18),
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    edit: '<path d="M15 5l4 4L8 20H4v-4z"/><path d="M13 7l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    upload: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M9 16a4.5 4.5 0 0 1 6 0"/>' + dotC(12, 19.3),
+    sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M19 16v4M17 18h4"/>',
+    more: dotC(5.5, 12) + dotC(12, 12) + dotC(18.5, 12),
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  };
+  B.icon = (name, cls = '') =>
+    `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`;
+  B.icons = {
+    names: Object.keys(P),
+    mount(root = document) {
+      root.querySelectorAll('i[data-icon]').forEach((el) => {
+        el.outerHTML = B.icon(el.dataset.icon, el.className);
+      });
+    },
+  };
+})();
+Design.theme.init('charge');
+</script>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="title-block">
-      <h1>Project Charge</h1>
-      <p>Alfen Eve Single S-Line — kosten vs. leasevergoeding per periode</p>
-    </div>
-    <div class="header-actions">
-      <div class="sync-badge" id="sync-badge">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span id="sync-label">Laden…</span>
-      </div>
-      <button class="icon-btn" id="reload-btn" aria-label="Sessies verversen">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-        Ververs
-      </button>
+<div class="page">
+  <header class="app-header">
+    <span class="brand">Charge</span>
+    <div class="right">
+      <span class="status" id="status"><span class="dot"></span>Laden…</span>
+      <button class="icon-btn" id="reload" aria-label="Verversen" title="Verversen"><i data-icon="refresh"></i></button>
+      <button class="btn sm primary" id="add"><i data-icon="plus" class="sm"></i>Sessie</button>
+      <button class="icon-btn" id="themeBtn" aria-label="Wissel licht en donker"><i data-icon="contrast"></i></button>
     </div>
   </header>
+  <p class="status mstatus" id="mstatus"><span class="dot"></span>Laden…</p>
 
-  <section class="card toolbar">
-    <div class="toolbar-row">
-      <div class="segmented" id="preset-buttons">
-        <button data-preset="month">Deze maand</button>
-        <button data-preset="lastmonth">Vorige maand</button>
-        <button data-preset="year">Dit jaar</button>
-        <button data-preset="all">Alles</button>
+  <div class="notices" id="notices"></div>
+
+  <section class="l1">
+    <div>
+      <div class="seg" id="period" role="group" aria-label="Periode">
+        <button aria-pressed="true" data-p="month">Deze maand</button><button aria-pressed="false" data-p="lastmonth">Vorige</button><button aria-pressed="false" data-p="year">Dit jaar</button><button aria-pressed="false" data-p="all">Alles</button>
       </div>
-      <div class="toolbar-right">
-        <div class="range-inputs">
-          <input type="date" id="range-start" aria-label="Periode vanaf">
-          <span class="sep">t/m</span>
-          <input type="date" id="range-end" aria-label="Periode tot en met">
+      <div class="period small muted"><span id="rangeText"></span><button class="linkish" id="rangeToggle" aria-expanded="false" aria-controls="range">Andere periode</button></div>
+      <div class="range" id="range" hidden>
+        <input class="input" type="date" id="rangeStart" aria-label="Periode vanaf">
+        <span>t/m</span>
+        <input class="input" type="date" id="rangeEnd" aria-label="Periode tot en met">
+      </div>
+
+      <div class="answer">
+        <p class="label" id="lbl">Netto</p>
+        <div class="num-hero" id="hero" style="margin-top: var(--s-3)"><span class="skel" style="display:inline-block; width: 4.2em; height: .9em"></span></div>
+        <p class="ref" id="ref"></p>
+        <div class="breakdown" id="bd">
+          <div><span class="skel" style="width: 40%"></span></div>
+          <div><span class="skel" style="width: 55%"></span></div>
+          <div><span class="skel" style="width: 35%"></span></div>
         </div>
-        <button class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span id="settings-summary">Tarieven</span>
-          <svg class="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <p class="story" id="story"></p>
       </div>
     </div>
-
-    <div class="settings-panel" id="settings-panel" hidden>
-      <div class="field-group">
-        <label for="rate-peak">Piektarief €/kWh</label>
-        <input id="rate-peak" type="number" step="0.0001" min="0" placeholder="0,00">
-      </div>
-      <div class="field-group">
-        <label for="rate-offpeak">Daltarief €/kWh</label>
-        <input id="rate-offpeak" type="number" step="0.0001" min="0" placeholder="0,00">
-      </div>
-      <div class="field-group">
-        <label for="rate-lease">Leasevergoeding €/kWh</label>
-        <input id="rate-lease" type="number" step="0.0001" min="0" placeholder="0,00">
-      </div>
-      <p class="rule-note"><b>Piek:</b> ma–do 07:00–21:00 en vr 07:00–23:00. <b>Dal:</b> overige tijden, inclusief het hele weekend (vr 23:00 – ma 07:00).</p>
+    <div>
+      <div class="chart-head"><span class="label">Geladen per maand</span><span class="small muted" id="chartAside"></span></div>
+      <div class="chart" id="bars"><div class="skel" style="height: 240px; border-radius: var(--r-lg)"></div></div>
     </div>
   </section>
 
-  <section class="hero-panel" id="hero-panel"></section>
+  <section class="split">
+    <div class="sh"><h2>Piek en dal</h2><span class="aside" id="kwh"></span></div>
+    <div class="bar" id="pd"></div>
+    <div class="split-cols">
+      <div class="stat"><span class="k"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span><span class="v" id="dal">–</span><span class="d">Doordeweeks 's nachts en het hele weekend (vr 23:00 – ma 07:00)</span></div>
+      <div class="stat"><span class="k"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span><span class="v" id="piek">–</span><span class="d">Ma–do 07:00–21:00, vr 07:00–23:00</span></div>
+      <div class="stat rates"><span class="k">Tarieven per kWh</span><div class="rates-list" id="rates"></div><button class="btn quiet sm" id="ratesBtn" style="justify-self: start; margin-top: 4px">Tarieven wijzigen</button></div>
+    </div>
+  </section>
 
-  <section class="tert-row" id="tert-row"></section>
+  <section class="sessions">
+    <div class="sh"><h2>Laadsessies</h2><span class="aside" id="sessAside">nieuwste eerst</span></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th aria-sort="descending">Datum</th><th class="hide-sm">Start</th><th>Piek / dal</th><th class="num">kWh</th><th class="num">Netto</th><th class="hide-sm">Bron</th><th class="act-col"><span class="sr">Acties</span></th></tr></thead>
+        <tbody id="rows">
+          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 70%"></div></td></tr>
+          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 60%"></div></td></tr>
+          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 65%"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="sessEmpty"></div>
+    <button class="btn quiet sm more" id="more" hidden></button>
+  </section>
 
-  <button class="analysis-toggle" id="analysis-toggle" aria-expanded="false" aria-controls="analysis-section">
-    <span id="analysis-toggle-label">Bekijk analyse en sessies</span>
-    <svg class="chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-  </button>
-
-  <div id="analysis-section" hidden>
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2>Kosten vs. vergoeding per maand</h2>
-        <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background:var(--series-cost)"></span>Kosten</span>
-          <span class="legend-item"><span class="swatch" style="background:var(--series-revenue)"></span>Vergoeding</span>
-          <span class="legend-item"><span class="legend-dash"></span>Netto</span>
-        </div>
-      </div>
-      <div class="chart-body" id="chart-body"></div>
-    </section>
-
-    <section class="card table-card">
-      <div class="table-head">
-        <h2>Laadsessies <span class="count" id="session-count"></span></h2>
-        <button class="primary-btn" id="add-toggle">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          Sessie toevoegen
-        </button>
-      </div>
-
-      <form class="add-form" id="add-form" hidden>
-        <div class="field-group">
-          <label for="f-date">Datum</label>
-          <input type="date" id="f-date" required>
-        </div>
-        <div class="field-group">
-          <label for="f-time">Starttijd</label>
-          <input type="time" id="f-time" required>
-        </div>
-        <div class="field-group">
-          <label for="f-duration">Duur (min)</label>
-          <input type="number" id="f-duration" min="0" placeholder="optioneel">
-        </div>
-        <div class="field-group">
-          <label for="f-kwh">kWh geladen</label>
-          <input type="number" step="0.01" min="0" id="f-kwh" required>
-        </div>
-        <div class="field-group note">
-          <label for="f-note">Notitie</label>
-          <input type="text" id="f-note" placeholder="optioneel">
-        </div>
-        <button type="submit" class="primary-btn">Opslaan</button>
-      </form>
-      <p class="help-text" id="add-help" hidden>Geen duur bekend? Laat leeg — dan wordt de sessie als één moment ingedeeld op basis van de starttijd (kies bv. 22:00 voor een sessie die je weet dat volledig in het dal viel).</p>
-
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th class="left">Datum</th>
-              <th class="left">Start</th>
-              <th class="left">Piek / dal</th>
-              <th>kWh</th>
-              <th>Netto</th>
-              <th>Bron</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="table-body"></tbody>
-        </table>
-      </div>
-      <button class="show-more-btn" id="show-more-btn" hidden></button>
-    </section>
-  </div>
+  <p class="small muted foot">Sessies komen elke ochtend uit Home Assistant (meterstand van de Alfen Eve Single S-Line). Tarieven en handmatige sessies staan alleen in deze browser.</p>
 </div>
 
-<div id="undo-slot"></div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="sheet" id="addSheet" aria-label="Sessie toevoegen" aria-hidden="true">
+  <header><span class="title">Sessie toevoegen</span><button class="icon-btn" data-close aria-label="Sluiten"><i data-icon="x"></i></button></header>
+  <form class="stack" id="addForm" novalidate>
+    <div class="form-row"><label for="fDate">Datum</label><input class="input" id="fDate" type="date" required></div>
+    <div class="form-row"><label for="fTime">Starttijd</label><input class="input" id="fTime" type="time" required></div>
+    <div class="form-row"><label for="fDur">Duur in minuten</label><input class="input" id="fDur" inputmode="numeric" pattern="[0-9]*" placeholder="Onbekend"><span class="help">Laat leeg als je het niet weet. De sessie wordt dan ingedeeld op basis van de starttijd: kies bijvoorbeeld 22:00 voor een sessie die helemaal in het dal viel.</span></div>
+    <div class="form-row"><label for="fKwh">Geladen kWh</label><input class="input" id="fKwh" inputmode="decimal" placeholder="0,0" required pattern="[0-9]+([,.][0-9]+)?"></div>
+    <div class="form-row"><label for="fNote">Notitie</label><input class="input" id="fNote" placeholder="Optioneel"></div>
+    <p class="small neg" id="fErr" hidden></p>
+    <button class="btn primary block" type="submit">Opslaan</button>
+    <p class="small muted">Een handmatige sessie staat alleen in deze browser.</p>
+  </form>
+</aside>
+
+<aside class="sheet" id="rateSheet" aria-label="Tarieven" aria-hidden="true">
+  <header><span class="title">Tarieven</span><button class="icon-btn" data-close aria-label="Sluiten"><i data-icon="x"></i></button></header>
+  <div class="stack">
+    <div class="form-row"><label for="rPeak">Piektarief, € per kWh</label><input class="input" id="rPeak" inputmode="decimal" placeholder="0,00"></div>
+    <div class="form-row"><label for="rDal">Daltarief, € per kWh</label><input class="input" id="rDal" inputmode="decimal" placeholder="0,00"></div>
+    <div class="form-row"><label for="rLease">Leasevergoeding, € per kWh</label><input class="input" id="rLease" inputmode="decimal" placeholder="0,00"><span class="help">Wat de leasemaatschappij per geladen kWh terugbetaalt.</span></div>
+    <p class="rule-note"><b>Piek:</b> ma–do 07:00–21:00 en vr 07:00–23:00. <b>Dal:</b> alle andere tijden, ook het hele weekend (vr 23:00 – ma 07:00).</p>
+    <button class="btn primary block" data-close type="button">Klaar</button>
+    <p class="small muted">Wijzigingen tellen meteen mee en worden in deze browser bewaard.</p>
+  </div>
+</aside>
+
+<div id="toastSlot" aria-live="polite"></div>
 
 <script>
 (function () {
+  const $ = (s) => document.querySelector(s);
+  const F = Design.fmt;
+  const I = Design.icon;
+
+  // Storage keys predate the redesign; keep them so existing tariffs and manual sessions survive.
   const CONFIG_KEY = 'evdash.config.v2';
   const SESSIONS_KEY = 'evdash.sessions.v2';
-  const TABLE_PAGE_SIZE = 8;
+  const DELETED_KEY = 'evdash.deleted.v2';
+  const PAGE = 8;
+  // state.lastCheckedAt only moves past the end of the last finished session, so it says when the last
+  // session was logged, not when the sync last ran. Days without charging are normal; a week is suspicious.
+  const STALE_H = 24 * 7;
 
-  const fmtEUR = (n) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n || 0);
-  const fmtKWH = (n) => new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 2 }).format(n || 0) + ' kWh';
-  const fmtDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('nl-NL', { day: '2-digit', month: 'short', year: 'numeric' });
-  const fmtDateShort = (d) => d.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short' });
+  const store = {
+    get(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch { return fb; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const parseNum = (v) => { const n = parseFloat(String(v ?? '').trim().replace(',', '.')); return isNaN(n) ? 0 : n; };
   const pad2 = (n) => String(n).padStart(2, '0');
+  const toISO = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rate = (v) => '€ ' + new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(v || 0);
+  const eurSigned = (v) => F.eur(v, { cents: true, plus: true });
+  const dur = (min) => { min = Math.round(min); if (!min) return ''; const h = Math.floor(min / 60), m = min % 60; return h ? (h + ' u' + (m ? ' ' + m + ' min' : '')) : m + ' min'; };
 
-  function loadConfig() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(CONFIG_KEY));
-      if (raw) return raw;
-    } catch (e) {}
-    return { peak: 0, offpeak: 0, lease: 0 };
-  }
-  function saveConfig(cfg) { localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); }
-
-  // Sessions worden elke 15 min bijgewerkt door een GitHub Actions workflow
-  // (scripts/sync.mjs) die sessions.json en state.json schrijft op basis van Home Assistant.
-  async function fetchSeedSessions() {
-    try {
-      const res = await fetch('./sessions.json', { cache: 'no-store' });
-      if (!res.ok) return [];
-      return await res.json();
-    } catch (e) { return []; }
-  }
-  async function fetchSyncState() {
-    try {
-      const res = await fetch('./state.json', { cache: 'no-store' });
-      if (!res.ok) return null;
-      return await res.json();
-    } catch (e) { return null; }
-  }
-
-  async function loadSessions() {
-    let sessions = [];
-    try {
-      sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY)) || [];
-    } catch (e) { sessions = []; }
-    const ids = new Set(sessions.map(s => s.id));
-    const seed = await fetchSeedSessions();
-    seed.forEach(s => { if (!ids.has(s.id)) sessions.push(s); });
-    saveSessions(sessions);
-    return sessions;
-  }
-  function saveSessions(sessions) { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); }
-
-  function formatRelative(iso) {
-    if (!iso) return null;
-    const then = new Date(iso).getTime();
-    if (isNaN(then)) return null;
-    const diffMin = Math.round((Date.now() - then) / 60000);
-    if (diffMin < 1) return 'zojuist bijgewerkt';
-    if (diffMin < 60) return 'bijgewerkt ' + diffMin + ' min geleden';
-    const diffH = Math.round(diffMin / 60);
-    if (diffH < 24) return 'bijgewerkt ' + diffH + ' uur geleden';
-    const diffD = Math.round(diffH / 24);
-    return 'bijgewerkt ' + diffD + ' dag' + (diffD === 1 ? '' : 'en') + ' geleden';
-  }
-
-  // ---- Peak/off-peak calendar rule ----
-  // Mon-Thu 07:00-21:00 peak, Fri 07:00-23:00 peak, Sat/Sun all off-peak.
-  function dayPeakWindow(date) {
-    const day = date.getDay();
-    const y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
-    if (day >= 1 && day <= 4) return [new Date(y, m, d, 7, 0), new Date(y, m, d, 21, 0)];
-    if (day === 5) return [new Date(y, m, d, 7, 0), new Date(y, m, d, 23, 0)];
+  // ── Peak / off-peak rule ─────────────────────────────────
+  // Mon–Thu 07:00–21:00 peak, Fri 07:00–23:00 peak, Sat/Sun off-peak.
+  function peakWindow(date) {
+    const day = date.getDay(), y = date.getFullYear(), m = date.getMonth(), d = date.getDate();
+    if (day >= 1 && day <= 4) return [new Date(y, m, d, 7), new Date(y, m, d, 21)];
+    if (day === 5) return [new Date(y, m, d, 7), new Date(y, m, d, 23)];
     return null;
   }
-  function overlapMinutes(aStart, aEnd, bStart, bEnd) {
-    const start = Math.max(aStart.getTime(), bStart.getTime());
-    const end = Math.min(aEnd.getTime(), bEnd.getTime());
-    return Math.max(0, (end - start) / 60000);
-  }
-  function isPeakInstant(date) {
-    const win = dayPeakWindow(date);
-    return win ? (date >= win[0] && date < win[1]) : false;
-  }
+  const overlap = (a0, a1, b0, b1) => Math.max(0, (Math.min(a1, b1) - Math.max(a0, b0)) / 60000);
   function splitPeakDal(start, end) {
-    const totalMin = (end - start) / 60000;
-    if (totalMin <= 0) {
-      const peak = isPeakInstant(start);
-      return { peakMin: peak ? 1 : 0, dalMin: peak ? 0 : 1, totalMin: 1 };
+    const total = (end - start) / 60000;
+    if (total <= 0) {
+      const w = peakWindow(start), peak = !!w && start >= w[0] && start < w[1];
+      return { peakShare: peak ? 1 : 0 };
     }
-    let peakMin = 0;
-    let cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-    while (cursor <= end) {
-      const win = dayPeakWindow(cursor);
-      if (win) peakMin += overlapMinutes(start, end, win[0], win[1]);
-      cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
+    let peak = 0;
+    for (let c = new Date(start.getFullYear(), start.getMonth(), start.getDate()); c <= end; c = new Date(c.getFullYear(), c.getMonth(), c.getDate() + 1)) {
+      const w = peakWindow(c); if (w) peak += overlap(start, end, w[0], w[1]);
     }
-    return { peakMin, dalMin: Math.max(0, totalMin - peakMin), totalMin };
+    return { peakShare: Math.min(1, peak / total) };
   }
 
-  function computeSession(s, cfg) {
-    const start = new Date(s.date + 'T' + s.time + ':00');
-    const durationMin = Number(s.duration) || 0;
-    const end = new Date(start.getTime() + durationMin * 60000);
-    const { peakMin, dalMin, totalMin } = splitPeakDal(start, end);
-    const kwh = Number(s.kwh) || 0;
-    const peakKwh = totalMin > 0 ? kwh * (peakMin / totalMin) : 0;
-    const dalKwh = kwh - peakKwh;
-    const cost = peakKwh * cfg.peak + dalKwh * cfg.offpeak;
-    const revenue = kwh * cfg.lease;
-    return { ...s, start, peakKwh, dalKwh, cost, revenue, net: revenue - cost };
-  }
-
-  function classifySource(s) {
-    const note = (s.note || '').toLowerCase();
-    if (note.includes('handmatig')) return 'manual';
-    if (note.includes('gereconstrueerd')) return 'reconstructed';
-    if (note.includes('automatisch')) return 'auto';
-    if (String(s.id).startsWith('m_')) return 'manual';
+  // Source of a session, from its note. "Gereconstrueerd … (exact, niet geschat)" is exact, not an estimate.
+  function sourceOf(s) {
+    const n = (s.note || '').toLowerCase();
+    if (n.includes('handmatig') || String(s.id).startsWith('m_')) return 'manual';
+    if (n.includes('gereconstrueerd')) return 'recon';
     return 'auto';
   }
-  const SOURCE_META = {
-    auto: { label: 'Auto', cls: 'auto', title: 'Automatisch gelogd via meterstand' },
-    manual: { label: 'Handmatig', cls: 'manual', title: 'Handmatig toegevoegd' },
-    reconstructed: { label: 'Herleid', cls: 'reconstructed', title: 'Gereconstrueerd uit Home Assistant-geschiedenis' },
+  const isEstimate = (s) => { const n = (s.note || '').toLowerCase(); return n.includes('schatting') && !n.includes('niet geschat'); };
+  const SRC = {
+    auto: { html: '<span class="small muted">Automatisch</span>' },
+    manual: { html: '<span class="tag outline">Handmatig</span>' },
+    recon: { html: '<span class="tag outline">Herleid</span>' },
   };
 
-  // ---- State ----
-  let config = loadConfig();
-  let sessions = [];
-  let periodPreset = 'month';
-  let rangeStart, rangeEnd;
-  let settingsOpen = false;
-  let settingsTouched = false;
-  let addOpen = false;
-  let showAllSessions = false;
-  let syncStateData = null;
-
-  function presetRange(preset) {
-    const now = new Date();
-    const y = now.getFullYear(), m = now.getMonth();
-    if (preset === 'month') return [new Date(y, m, 1), new Date(y, m + 1, 0)];
-    if (preset === 'lastmonth') return [new Date(y, m - 1, 1), new Date(y, m, 0)];
-    if (preset === 'year') return [new Date(y, 0, 1), new Date(y, 11, 31)];
-    return [new Date(2000, 0, 1), new Date(2100, 0, 1)];
+  function compute(s) {
+    const start = new Date(s.date + 'T' + (s.time || '00:00') + ':00');
+    const end = new Date(start.getTime() + (Number(s.duration) || 0) * 60000);
+    const kwh = parseNum(s.kwh);
+    const { peakShare } = splitPeakDal(start, end);
+    const peakKwh = kwh * peakShare, dalKwh = kwh - peakKwh;
+    const cost = peakKwh * cfg.peak + dalKwh * cfg.offpeak, rev = kwh * cfg.lease;
+    return { ...s, start, kwh, peakKwh, dalKwh, cost, rev, net: rev - cost, src: sourceOf(s), est: isEstimate(s) };
   }
-  function previousRange(preset, start) {
-    if (preset === 'month' || preset === 'lastmonth') {
-      const y = start.getFullYear(), m = start.getMonth();
-      return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+  function sum(list) {
+    const o = { n: list.length, kwh: 0, peakKwh: 0, dalKwh: 0, cost: 0, rev: 0, net: 0, est: 0 };
+    list.forEach((s) => { o.kwh += s.kwh; o.peakKwh += s.peakKwh; o.dalKwh += s.dalKwh; o.cost += s.cost; o.rev += s.rev; o.est += s.est ? 1 : 0; });
+    o.net = o.rev - o.cost;
+    return o;
+  }
+
+  // ── State ────────────────────────────────────────────────
+  const cfgRaw = store.get(CONFIG_KEY, {});
+  let cfg = { peak: parseNum(cfgRaw.peak), offpeak: parseNum(cfgRaw.offpeak), lease: parseNum(cfgRaw.lease) };
+  const hasRates = () => !!(cfg.peak || cfg.offpeak || cfg.lease);
+  let sessions = [];
+  let deleted = new Set(store.get(DELETED_KEY, []));
+  let sync = { state: 'loading', fetched: false, meta: null };
+  let preset = 'month', rStart, rEnd, showAll = false;
+
+  async function getJSON(url) {
+    try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return null; return await r.json(); } catch { return null; }
+  }
+  async function load() {
+    const local = store.get(SESSIONS_KEY, []);
+    const [seed, meta] = await Promise.all([getJSON('./sessions.json'), getJSON('./state.json')]);
+    const ids = new Set(local.map((s) => s.id));
+    if (Array.isArray(seed)) seed.forEach((s) => { if (!ids.has(s.id)) local.push(s); });
+    sessions = local.filter((s) => !deleted.has(s.id));
+    store.set(SESSIONS_KEY, local);
+    sync = { fetched: Array.isArray(seed), meta };
+  }
+  const saveSessions = () => {
+    // Keep deleted seed sessions out of the stored list too, but remember their ids so a reload does not bring them back.
+    store.set(SESSIONS_KEY, sessions);
+    store.set(DELETED_KEY, [...deleted]);
+  };
+
+  // ── Period ───────────────────────────────────────────────
+  function firstSession() {
+    const d = sessions.map((s) => s.date).sort()[0];
+    return d ? new Date(d + 'T00:00:00') : new Date();
+  }
+  function presetRange(p) {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    if (p === 'month') return [new Date(y, m, 1), new Date(y, m + 1, 0)];
+    if (p === 'lastmonth') return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+    if (p === 'year') return [new Date(y, 0, 1), new Date(y, 11, 31)];
+    return [monthStart(firstSession()), new Date(y, m + 1, 0)];
+  }
+  const inRange = (a, b) => (s) => s.start >= a && s.start < new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
+  const listIn = (a, b) => sessions.map(compute).filter(inRange(a, b)).sort((x, y) => y.start - x.start);
+  const monthName = (d) => F.date(d, 'maand').split(' ')[0];
+
+  function heroLabel() {
+    if (preset === 'month' || preset === 'lastmonth') return 'Netto · ' + F.date(rStart, 'maand');
+    if (preset === 'year') return 'Netto · ' + rStart.getFullYear() + ' tot nu';
+    if (preset === 'all') return 'Netto · sinds ' + F.date(rStart, 'maand');
+    return 'Netto · ' + F.date(rStart, 'kort') + ' – ' + F.date(rEnd, 'kort');
+  }
+  function rangeText() {
+    const now = new Date(), end = rEnd > now && preset !== null ? now : rEnd;
+    const sameYear = rStart.getFullYear() === end.getFullYear();
+    return F.date(rStart, 'kort') + (sameYear ? '' : ' ' + rStart.getFullYear()) + ' – ' + F.date(end, 'kort') + ' ' + end.getFullYear();
+  }
+  // A fair reference: never compare a running month with a finished one as if they were alike.
+  function refLine() {
+    if (!hasRates()) return '';
+    if (preset === 'month') {
+      const a = new Date(rStart.getFullYear(), rStart.getMonth() - 1, 1), b = new Date(rStart.getFullYear(), rStart.getMonth(), 0);
+      const l = listIn(a, b); if (!l.length) return '';
+      return `${monthName(a)[0].toUpperCase() + monthName(a).slice(1)} eindigde op <span class="${sum(l).net >= 0 ? 'pos' : 'neg'}">${eurSigned(sum(l).net)}</span>.`;
+    }
+    if (preset === 'lastmonth') {
+      const a = new Date(rStart.getFullYear(), rStart.getMonth() - 1, 1), b = new Date(rStart.getFullYear(), rStart.getMonth(), 0);
+      const l = listIn(a, b); if (!l.length) return '';
+      const diff = sum(listIn(rStart, rEnd)).net - sum(l).net;
+      if (Math.abs(diff) < 0.005) return 'Gelijk aan ' + monthName(a) + '.';
+      return `${F.eur(Math.abs(diff), { cents: true })} ${diff > 0 ? 'meer' : 'minder'} dan ${monthName(a)}.`;
     }
     if (preset === 'year') {
-      const y = start.getFullYear();
-      return [new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)];
+      const now = new Date(), y = rStart.getFullYear() - 1;
+      const l = listIn(new Date(y, 0, 1), new Date(y, now.getMonth(), now.getDate())); if (!l.length) return '';
+      return `Vorig jaar stond je op dit moment op ${eurSigned(sum(l).net)}.`;
     }
-    return null;
-  }
-  function toISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
-  function periodLabel() {
-    if (periodPreset === 'month') return 'deze maand';
-    if (periodPreset === 'lastmonth') return 'vorige maand';
-    if (periodPreset === 'year') return 'dit jaar';
-    if (periodPreset === 'all') return 'alle periodes';
-    return fmtDateShort(rangeStart) + ' – ' + fmtDateShort(rangeEnd);
+    return '';
   }
 
-  function setPreset(preset) {
-    periodPreset = preset;
-    const [s, e] = presetRange(preset);
-    rangeStart = s; rangeEnd = e;
-    document.getElementById('range-start').value = toISO(s);
-    document.getElementById('range-end').value = toISO(e);
-    document.querySelectorAll('#preset-buttons button').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
-    showAllSessions = false;
+  function setPreset(p) {
+    preset = p;
+    [rStart, rEnd] = presetRange(p);
+    $('#rangeStart').value = toISO(rStart); $('#rangeEnd').value = toISO(rEnd);
+    $('#period').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === p)));
+    showAll = false;
     render();
   }
-
-  document.getElementById('preset-buttons').addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn) setPreset(btn.dataset.preset);
+  $('#period').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPreset(b.dataset.p); });
+  $('#rangeToggle').addEventListener('click', () => {
+    const open = $('#range').hidden; $('#range').hidden = !open;
+    $('#rangeToggle').setAttribute('aria-expanded', String(open));
+    if (open) $('#rangeStart').focus();
   });
-  document.getElementById('range-start').addEventListener('change', (e) => {
-    rangeStart = new Date(e.target.value + 'T00:00:00');
-    periodPreset = null;
-    document.querySelectorAll('#preset-buttons button').forEach(b => b.classList.remove('active'));
-    showAllSessions = false;
+  ['#rangeStart', '#rangeEnd'].forEach((id) => $(id).addEventListener('change', () => {
+    const a = $('#rangeStart').value, b = $('#rangeEnd').value; if (!a || !b) return;
+    rStart = new Date(a + 'T00:00:00'); rEnd = new Date(b + 'T00:00:00');
+    if (rEnd < rStart) [rStart, rEnd] = [rEnd, rStart];
+    preset = null; showAll = false;
+    $('#period').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
     render();
-  });
-  document.getElementById('range-end').addEventListener('change', (e) => {
-    rangeEnd = new Date(e.target.value + 'T00:00:00');
-    periodPreset = null;
-    document.querySelectorAll('#preset-buttons button').forEach(b => b.classList.remove('active'));
-    showAllSessions = false;
-    render();
-  });
+  }));
 
-  // ---- Settings (tariffs) panel ----
-  const settingsPanel = document.getElementById('settings-panel');
-  const settingsToggleBtn = document.getElementById('settings-toggle');
-  function renderSettingsSummary() {
-    const unset = !config.peak && !config.offpeak && !config.lease;
-    settingsToggleBtn.classList.toggle('unset', unset);
-    document.getElementById('settings-summary').textContent = unset
-      ? 'Vul je tarieven in'
-      : fmtEUR(config.peak) + ' piek · ' + fmtEUR(config.offpeak) + ' dal · ' + fmtEUR(config.lease) + ' lease';
-  }
-  function setSettingsOpen(open) {
-    settingsOpen = open;
-    settingsPanel.hidden = !open;
-    settingsToggleBtn.setAttribute('aria-expanded', String(open));
-  }
-  settingsToggleBtn.addEventListener('click', () => {
-    settingsTouched = true;
-    setSettingsOpen(!settingsOpen);
-  });
+  // ── Status and notices ───────────────────────────────────
+  function renderStatus() {
+    const at = sync.meta && sync.meta.lastCheckedAt ? new Date(sync.meta.lastCheckedAt) : null;
+    const ageH = at && !isNaN(at) ? (Date.now() - at) / 36e5 : null;
+    let dot = '', txt = 'Laden…';
+    if (sync.state === 'loading') { dot = ''; txt = 'Laden…'; }
+    else if (!sync.fetched) { dot = sessions.length ? 'warn' : 'bad'; txt = sessions.length ? 'Lokale data' : 'Ophalen mislukt'; }
+    else if (ageH == null) { dot = ''; txt = 'Sync onbekend'; }
+    else if (ageH > STALE_H) { dot = 'warn'; txt = 'Laatste sessie ' + F.ago(at); }
+    else { dot = 'good'; txt = 'Live · laatste sessie ' + F.ago(at); }
+    const html = `<span class="dot ${dot}"></span>${txt}`;
+    $('#status').innerHTML = html; $('#mstatus').innerHTML = html;
 
-  // ---- Config inputs ----
-  const rateInputs = { peak: document.getElementById('rate-peak'), offpeak: document.getElementById('rate-offpeak'), lease: document.getElementById('rate-lease') };
-  Object.entries(rateInputs).forEach(([key, el]) => {
-    el.value = config[key] || '';
-    el.addEventListener('input', () => {
-      config[key] = parseFloat(el.value) || 0;
-      saveConfig(config);
-      renderSettingsSummary();
-      render();
-    });
-  });
-
-  // ---- Add session form ----
-  const addToggleBtn = document.getElementById('add-toggle');
-  const addForm = document.getElementById('add-form');
-  const addHelp = document.getElementById('add-help');
-  function setAddOpen(open) {
-    addOpen = open;
-    addForm.hidden = !open;
-    addHelp.hidden = !open;
-  }
-  addToggleBtn.addEventListener('click', () => setAddOpen(!addOpen));
-
-  document.getElementById('f-date').value = toISO(new Date());
-  addForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const s = {
-      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-      date: document.getElementById('f-date').value,
-      time: document.getElementById('f-time').value,
-      duration: document.getElementById('f-duration').value,
-      kwh: document.getElementById('f-kwh').value,
-      note: document.getElementById('f-note').value,
-    };
-    sessions.push(s);
-    saveSessions(sessions);
-    e.target.reset();
-    document.getElementById('f-date').value = toISO(new Date());
-    setAddOpen(false);
-    render();
-  });
-
-  const reloadBtn = document.getElementById('reload-btn');
-  reloadBtn.addEventListener('click', async () => {
-    reloadBtn.disabled = true;
-    reloadBtn.classList.add('spinning');
-    try {
-      sessions = await loadSessions();
-      syncStateData = await fetchSyncState();
-      render();
-    } finally {
-      reloadBtn.disabled = false;
-      reloadBtn.classList.remove('spinning');
-      renderSyncBadge();
+    const n = [];
+    if (sync.state !== 'loading' && !sync.fetched) {
+      n.push(`<div class="notice bad">${I('alert')}<div><p><b>De sessies konden niet worden opgehaald.</b> Je ziet wat in deze browser is bewaard.</p><p>Controleer je verbinding en kies Verversen.</p></div><button class="btn sm act" data-act="reload">Verversen</button></div>`);
+    } else if (ageH != null && ageH > STALE_H) {
+      n.push(`<div class="notice warn">${I('clock')}<div><p><b>Sinds ${F.date(at, 'kort')} is er geen nieuwe sessie gelogd.</b> Heb je niet geladen, dan klopt dat.</p><p>Wel geladen? Kijk in de GitHub-repo bij Actions of de workflow "Project Charge — sync laadsessies" nog draait.</p></div></div>`);
     }
+    if (sync.state !== 'loading' && !hasRates()) {
+      n.push(`<div class="notice accent">${I('sliders')}<div><p><b>Vul je tarieven in</b> om kosten, vergoeding en netto te zien.</p></div><button class="btn sm primary act" data-act="rates">Tarieven invullen</button></div>`);
+    }
+    $('#notices').innerHTML = n.join('');
+  }
+  $('#notices').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'rates') openSheet('rateSheet', b);
+    if (b.dataset.act === 'reload') reload();
   });
 
-  function renderSyncBadge() {
-    const label = document.getElementById('sync-label');
-    const rel = syncStateData ? formatRelative(syncStateData.lastCheckedAt) : null;
-    label.textContent = rel || 'synchronisatie onbekend';
-  }
-
-  let lastDeleted = null, lastDeletedIndex = null, undoTimer = null;
-  function deleteSession(id) {
-    const idx = sessions.findIndex(s => s.id === id);
-    if (idx === -1) return;
-    lastDeleted = sessions[idx];
-    lastDeletedIndex = idx;
-    sessions.splice(idx, 1);
-    saveSessions(sessions);
-    render();
-    showUndo();
-  }
-  function showUndo() {
-    clearTimeout(undoTimer);
-    const slot = document.getElementById('undo-slot');
-    slot.innerHTML = '<div class="undo-toast">Sessie verwijderd <button id="undo-btn">Ongedaan maken</button></div>';
-    document.getElementById('undo-btn').addEventListener('click', () => {
-      if (lastDeleted) sessions.splice(lastDeletedIndex, 0, lastDeleted);
-      saveSessions(sessions);
-      slot.innerHTML = '';
-      render();
-    });
-    undoTimer = setTimeout(() => { slot.innerHTML = ''; }, 6000);
-  }
-
-  // ---- Rendering ----
-  function computedInRange(start, end) {
-    return sessions
-      .map(s => computeSession(s, config))
-      .filter(s => s.start >= start && s.start <= new Date(end.getTime() + 24 * 3600000 - 1))
-      .sort((a, b) => b.start - a.start);
-  }
-  function filteredComputed() { return computedInRange(rangeStart, rangeEnd); }
-
-  function sumStats(list) {
-    const totalKwh = list.reduce((a, s) => a + Number(s.kwh || 0), 0);
-    const peakKwh = list.reduce((a, s) => a + s.peakKwh, 0);
-    const dalKwh = list.reduce((a, s) => a + s.dalKwh, 0);
-    const cost = list.reduce((a, s) => a + s.cost, 0);
-    const revenue = list.reduce((a, s) => a + s.revenue, 0);
-    return { totalKwh, peakKwh, dalKwh, cost, revenue, net: revenue - cost };
-  }
-
-  // Laatste n kalendermaanden t/m nu, los van het geselecteerde periodefilter — voor de sparkline.
-  function lastNMonthsNet(n) {
-    const now = new Date();
-    const out = [];
-    for (let i = n - 1; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const start = new Date(d.getFullYear(), d.getMonth(), 1);
-      const end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-      out.push({ date: d, net: sumStats(computedInRange(start, end)).net });
-    }
-    return out;
-  }
-
-  function sparklinePath(values, w, h, pad) {
-    const max = Math.max(0, ...values);
-    const min = Math.min(0, ...values);
-    const range = Math.max(1, max - min);
-    const step = (w - 2 * pad) / Math.max(1, values.length - 1);
-    const y = (v) => h - pad - ((v - min) / range) * (h - 2 * pad);
-    const coords = values.map((v, i) => ({ x: pad + i * step, y: y(v) }));
-    const line = 'M ' + coords.map(c => c.x.toFixed(1) + ' ' + c.y.toFixed(1)).join(' L ');
-    const area = line + ` L ${coords[coords.length - 1].x.toFixed(1)} ${h} L ${coords[0].x.toFixed(1)} ${h} Z`;
-    return { line, area, last: coords[coords.length - 1] };
-  }
-
-  function renderHero(list) {
-    const cur = sumStats(list);
-    const peakPct = cur.totalKwh > 0 ? (cur.peakKwh / cur.totalKwh) * 100 : 0;
-
-    let trendHtml = '';
-    const prevBounds = periodPreset ? previousRange(periodPreset, rangeStart) : null;
-    if (prevBounds) {
-      const prevList = computedInRange(prevBounds[0], prevBounds[1]);
-      if (prevList.length > 0) {
-        const prev = sumStats(prevList);
-        let pct = null;
-        if (prev.net !== 0) pct = ((cur.net - prev.net) / Math.abs(prev.net)) * 100;
-        const trendLabel = periodPreset === 'year' ? 'vorig jaar' : 'maand ervoor';
-        if (pct !== null && isFinite(pct)) {
-          const down = pct < 0;
-          const arrow = down
-            ? '<path d="M19 12l-7 7-7-7M12 19V5"/>'
-            : '<path d="M5 12l7-7 7 7M12 5v14"/>';
-          trendHtml = `<span class="hero-trend ${down ? 'down' : ''}">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${arrow}</svg>
-            ${pct >= 0 ? '+' : ''}${pct.toFixed(0)}% vs ${trendLabel}
-          </span>`;
-        }
-      }
-    }
-
-    // Piek/dal-donut — dit verschuift wél per periode (i.t.t. een kosten/vergoeding-ratio,
-    // die bij een vast leasetarief nauwelijks beweegt en dus niets vertelt).
-    const ringR = 62, ringCirc = 2 * Math.PI * ringR;
-    const peakArc = (peakPct / 100) * ringCirc;
-
-    // Sparkline: laatste 6 maanden, los van het actieve periodefilter.
-    const spark = sparklinePath(lastNMonthsNet(6).map(m => m.net), 230, 50, 4);
-
-    document.getElementById('hero-panel').innerHTML = `
-      <div class="hero-top-row">
-        <span class="hero-period-label">Netto resultaat &middot; ${periodLabel()}</span>
-        <span class="hero-live"><span class="hero-live-dot"></span>live</span>
-      </div>
-      <div class="hero-grid">
-        <div>
-          <div class="hero-amount-row">
-            <span class="hero-amount${cur.net < 0 ? ' down' : ''}">${fmtEUR(cur.net)}</span>
-            ${trendHtml}
-          </div>
-          <div class="hero-spark-wrap">
-            <svg width="230" height="50" viewBox="0 0 230 50" aria-hidden="true">
-              <defs>
-                <linearGradient id="sparkFillDark" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#35e0b0" stop-opacity="0.38"/>
-                  <stop offset="100%" stop-color="#35e0b0" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <path d="${spark.area}" fill="url(#sparkFillDark)"/>
-              <path d="${spark.line}" fill="none" stroke="#35e0b0" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="${spark.last.x.toFixed(1)}" cy="${spark.last.y.toFixed(1)}" r="4.5" fill="#35e0b0" stroke="#0a1512" stroke-width="2"/>
-            </svg>
-            <div class="hero-spark-caption">laatste 6 maanden</div>
-          </div>
-        </div>
-        <div class="hero-ring-wrap">
-          <div class="hero-ring-glow"></div>
-          <svg width="148" height="148" viewBox="0 0 148 148" style="position:relative;" aria-hidden="true">
-            <circle cx="74" cy="74" r="${ringR}" stroke="#4f6b67" stroke-width="15" fill="none"/>
-            <circle cx="74" cy="74" r="${ringR}" stroke="#3ee8d1" stroke-width="15" fill="none" stroke-dasharray="${peakArc.toFixed(1)} ${ringCirc.toFixed(1)}" transform="rotate(-90 74 74)"/>
-            <text x="74" y="69" text-anchor="middle" font-size="27" font-weight="800" fill="#ffffff" font-family="-apple-system, sans-serif">${Math.round(peakPct)}%</text>
-            <text x="74" y="88" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.5)" font-family="-apple-system, sans-serif">piek</text>
-          </svg>
-          <div class="hero-ring-legend">
-            <span><span class="dot" style="background:#3ee8d1"></span>Piek</span>
-            <span><span class="dot" style="background:#4f6b67"></span>Dal</span>
-          </div>
-        </div>
-      </div>
-      <div class="hero-chips">
-        <div class="hero-chip cost">
-          <div class="hero-chip-icon cost">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <div>
-            <div class="hero-chip-label">Kosten</div>
-            <div class="hero-chip-value">${fmtEUR(cur.cost)}</div>
-          </div>
-        </div>
-        <div class="hero-chip revenue">
-          <div class="hero-chip-icon revenue">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1M22 11v2"/><path d="M6 10h4"/></svg>
-          </div>
-          <div>
-            <div class="hero-chip-label">Vergoeding</div>
-            <div class="hero-chip-value">${fmtEUR(cur.revenue)}</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('tert-row').innerHTML = `
-      <div class="card">
-        <span class="stat-label">Totaal geladen</span>
-        <span class="stat-value">${fmtKWH(cur.totalKwh)}</span>
-        <span class="stat-sub">${list.length} sessie${list.length === 1 ? '' : 's'} ${periodLabel()}</span>
-      </div>
-      <div class="card">
-        <span class="stat-label">Piek / dal verdeling</span>
-        <div class="split-pct-row">
-          <span style="color:var(--series-peak)">${peakPct.toFixed(0)}% piek</span>
-          <span style="color:var(--series-offpeak)">${(100 - peakPct).toFixed(0)}% dal</span>
-        </div>
-        <div class="split-bar"><span style="width:${peakPct}%;background:var(--series-peak)"></span><span style="width:${100 - peakPct}%;background:var(--series-offpeak)"></span></div>
-      </div>
-      <div class="card">
-        <span class="stat-label">Gem. kostprijs</span>
-        <span class="stat-value">${cur.totalKwh > 0 ? fmtEUR(cur.cost / cur.totalKwh) : '—'} /kWh</span>
-        <span class="stat-sub">vs ${fmtEUR(config.lease)} vergoeding</span>
-      </div>
-    `;
-  }
-
-  function niceMax(value) {
-    if (value <= 0) return 10;
-    const magnitude = Math.pow(10, Math.floor(Math.log10(value)));
-    const residual = value / magnitude;
-    let niceResidual;
-    if (residual > 5) niceResidual = 10;
-    else if (residual > 2) niceResidual = 5;
-    else if (residual > 1) niceResidual = 2;
-    else niceResidual = 1;
-    return niceResidual * magnitude;
-  }
-
-  function renderChart(list) {
-    const byMonth = {};
-    list.forEach(s => {
-      const key = s.start.getFullYear() + '-' + pad2(s.start.getMonth() + 1);
-      if (!byMonth[key]) byMonth[key] = { cost: 0, revenue: 0, date: new Date(s.start.getFullYear(), s.start.getMonth(), 1) };
-      byMonth[key].cost += s.cost;
-      byMonth[key].revenue += s.revenue;
-    });
-    const months = Object.values(byMonth).sort((a, b) => a.date - b.date);
-    const body = document.getElementById('chart-body');
-    if (months.length === 0) {
-      body.innerHTML = '<p class="empty-note">Geen sessies in deze periode.</p>';
-      return;
-    }
-    const rawMax = Math.max(1, ...months.map(m => Math.max(m.cost, m.revenue)));
-    const max = niceMax(rawMax);
-    const axisLabels = [max, max * 0.75, max * 0.5, max * 0.25, 0]
-      .map(v => '<span>' + fmtEUR(v).replace(',00', '') + '</span>').join('');
-    const lastKey = months[months.length - 1].date.getTime();
-    const plot = months.map(m => {
-      const net = m.revenue - m.cost;
-      const costH = Math.max(2, (m.cost / max) * 140);
-      const revH = Math.max(2, (m.revenue / max) * 140);
-      const isCurrent = m.date.getTime() === lastKey;
-      return `
-        <div class="month-group${isCurrent ? ' current' : ''}">
-          <div class="month-net ${net >= 0 ? 'good' : 'critical'}">${fmtEUR(net)}</div>
-          <div class="bars">
-            <div class="bar cost" style="height:${costH}px" title="Kosten ${fmtEUR(m.cost)}"></div>
-            <div class="bar revenue" style="height:${revH}px" title="Vergoeding ${fmtEUR(m.revenue)}"></div>
-          </div>
-          <div class="month-label">${m.date.toLocaleDateString('nl-NL', { month: 'short', year: '2-digit' })}</div>
-        </div>`;
-    }).join('');
-    body.innerHTML = `
-      <div class="chart-axis">${axisLabels}</div>
-      <div class="chart-scroll"><div class="chart-plot">${plot}</div></div>
-    `;
-  }
-
-  function renderTable(list) {
-    document.getElementById('session-count').textContent = list.length ? '· ' + list.length + ' ' + periodLabel() : '';
-    const body = document.getElementById('table-body');
-    const showMoreBtn = document.getElementById('show-more-btn');
-    if (list.length === 0) {
-      body.innerHTML = '<tr><td colspan="7" class="note">Nog geen sessies in deze periode. Voeg er hierboven een toe.</td></tr>';
-      showMoreBtn.hidden = true;
-      return;
-    }
-    const visible = showAllSessions ? list : list.slice(0, TABLE_PAGE_SIZE);
-    body.innerHTML = visible.map(s => {
-      const peakPct = s.kwh > 0 ? (s.peakKwh / Number(s.kwh)) * 100 : 0;
-      const src = SOURCE_META[classifySource(s)];
-      const badgeTitle = s.note ? s.note.replace(/"/g, '&quot;') : src.title;
-      return `
-      <tr>
-        <td class="left">${fmtDate(s.date)}</td>
-        <td class="left time-cell">${s.time}${s.duration ? `<span class="duration">${s.duration} min</span>` : ''}</td>
-        <td class="left">
-          <div class="split-cell">
-            <div class="split-bar"><span style="width:${peakPct}%;background:var(--series-peak)"></span><span style="width:${100 - peakPct}%;background:var(--series-offpeak)"></span></div>
-            <span class="split-pct">${peakPct.toFixed(0)}% piek</span>
-          </div>
-        </td>
-        <td>${fmtKWH(Number(s.kwh))}</td>
-        <td class="${s.net >= 0 ? 'good' : 'critical'}" title="Kosten ${fmtEUR(s.cost)} — Vergoeding ${fmtEUR(s.revenue)}">${fmtEUR(s.net)}</td>
-        <td><span class="badge ${src.cls}" title="${badgeTitle}">${src.label}</span></td>
-        <td><button class="del-btn" data-id="${s.id}" aria-label="Sessie verwijderen" title="Verwijderen">✕</button></td>
-      </tr>
-    `;
-    }).join('');
-    body.querySelectorAll('.del-btn').forEach(btn => btn.addEventListener('click', () => deleteSession(btn.dataset.id)));
-
-    if (list.length > TABLE_PAGE_SIZE) {
-      showMoreBtn.hidden = false;
-      showMoreBtn.textContent = showAllSessions ? 'Toon minder' : 'Toon alle ' + list.length + ' sessies';
+  // ── Answer (left column) ─────────────────────────────────
+  function renderAnswer(list, x) {
+    // Without tariffs there is no net amount yet; answer with what is known (kWh) instead of an empty dash.
+    $('#lbl').textContent = hasRates() ? heroLabel() : heroLabel().replace('Netto', 'Geladen');
+    $('#rangeText').textContent = rangeText();
+    if (!hasRates()) {
+      $('#hero').innerHTML = `${F.num(x.kwh, 1)}<span class="cur" style="vertical-align: 0; margin-left: .15em">kWh</span>`;
+    } else if (x.n) {
+      $('#hero').innerHTML = `<span class="cur">${x.net < 0 ? '-€' : '+€'}</span>${F.num(Math.abs(x.net), 2)}`;
     } else {
-      showMoreBtn.hidden = true;
+      $('#hero').innerHTML = '<span class="muted">–</span>';
     }
+    $('#ref').innerHTML = x.n ? refLine() : '';
+    const sess = x.n === 1 ? '1 sessie' : x.n + ' sessies';
+    $('#bd').innerHTML = `
+      <div><span><span class="sw" style="--c: var(--c-vergoeding)"></span>Vergoeding</span><b>${hasRates() && x.n ? F.eur(x.rev, { cents: true }) : '–'}</b></div>
+      <div><span><span class="sw" style="--c: var(--c-kosten)"></span>Kosten</span><b>${hasRates() && x.n ? F.eur(-x.cost, { cents: true }) : '–'}</b></div>
+      <div><span>Geladen</span><span>${F.num(x.kwh, 1)} kWh · ${sess}</span></div>`;
+
+    let story = '';
+    if (!x.n) story = 'Nog geen laadsessies in deze periode.';
+    else {
+      const dalShare = x.kwh ? x.dalKwh / x.kwh : 0;
+      if (x.peakKwh < 0.05) story = 'Je laadde <b>alles in het dal</b>.';
+      else {
+        story = `Je laadde <b>${F.pct(dalShare, { ratio: true })} in het dal</b>.`;
+        // What charging every peak kWh off-peak would have saved: the one lever you control.
+        const missed = x.peakKwh * (cfg.peak - cfg.offpeak);
+        if (hasRates() && missed >= 0.01) story += ` Had je alles in het dal geladen, dan hield je <b class="nw">${F.eur(missed, { cents: true })}</b> meer over.`;
+      }
+      if (hasRates() && x.kwh) story += ` Elke kWh leverde gemiddeld <span class="nw">${eurSigned(x.net / x.kwh)}</span> op.`;
+      if (x.est) story += ` <span class="small muted">${x.est === 1 ? 'Eén sessie heeft' : x.est + ' sessies hebben'} een geschatte piek/dal-verdeling.</span>`;
+    }
+    $('#story').innerHTML = story;
   }
 
-  document.getElementById('show-more-btn').addEventListener('click', () => {
-    showAllSessions = !showAllSessions;
-    render();
+  // ── Chart: kWh per month, split dal/piek, net on top ─────
+  // Reimbursement is a flat rate per kWh, so cost-vs-reimbursement bars mostly repeat the kWh.
+  // The split shows the behaviour that moves the result; the label shows the result itself.
+  function renderChart() {
+    const el = $('#bars');
+    const W = Math.max(300, Math.round(el.clientWidth || 600)), H = 260, pt = 26, pb = 24;
+    const now = new Date();
+    const endM = monthStart(rEnd < now ? rEnd : now);
+    const first = monthStart(firstSession());
+    const maxN = W < 520 ? 6 : 12;
+    let startM = preset === 'all' ? first : new Date(endM.getFullYear(), endM.getMonth() - (maxN - 1), 1);
+    if (startM < first) startM = first;
+    if (preset === 'all' && (endM.getFullYear() - startM.getFullYear()) * 12 + endM.getMonth() - startM.getMonth() >= maxN) startM = new Date(endM.getFullYear(), endM.getMonth() - (maxN - 1), 1);
+
+    const all = sessions.map(compute);
+    const months = [];
+    for (let m = new Date(startM); m <= endM; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      const e = new Date(m.getFullYear(), m.getMonth() + 1, 0);
+      months.push({ m, ...sum(all.filter(inRange(m, e))) });
+    }
+    if (!sessions.length || !months.some((x) => x.n)) {
+      el.innerHTML = sessions.length
+        ? `<div class="empty">${I('bars')}<b>Geen sessies in deze periode</b><p>Kies een andere periode om te zien hoeveel je per maand laadde.</p></div>`
+        : `<div class="empty">${I('bars')}<b>Nog geen laadsessies</b><p>Zodra de sync een sessie heeft gelogd, zie je hier per maand hoeveel je laadde.</p></div>`;
+      $('#chartAside').textContent = '';
+      return;
+    }
+    $('#chartAside').textContent = 'in kWh';
+    const n = months.length, gw = W / n, bw = Math.min(28, gw * .5);
+    const max = Math.max(...months.map((x) => x.kwh)) * 1.08 || 1;
+    const y = (v) => pt + (1 - v / max) * (H - pt - pb);
+    const multiYear = months[0].m.getFullYear() !== months[n - 1].m.getFullYear();
+    const sel = (x) => {
+      const e = new Date(x.m.getFullYear(), x.m.getMonth() + 1, 0);
+      return e >= rStart && x.m <= rEnd;
+    };
+    const svg = months.map((x, i) => {
+      const cx = gw * i + gw / 2, on = sel(x), op = on ? 1 : .35;
+      const yd = y(x.dalKwh), yt = y(x.kwh);
+      const lab = F.date(x.m, multiYear && x.m.getMonth() === 0 ? 'maandKort' : 'kort').split(' ').slice(multiYear && x.m.getMonth() === 0 ? 0 : 1).join(' ');
+      const net = hasRates() && x.n ? `<text class="${on ? 'ann-v' : 'ann'}${x.net < 0 ? ' neg-t' : ''}" x="${cx}" y="${yt - 8}" text-anchor="middle">${F.eurCompact(x.net, { plus: true })}</text>` : '';
+      const tip = `${F.date(x.m, 'maand')}: ${F.num(x.kwh, 1)} kWh, ${x.kwh ? F.pct(x.dalKwh / x.kwh, { ratio: true }) : '–'} in het dal${hasRates() && x.n ? ', netto ' + eurSigned(x.net) : ''}`;
+      return `<g><title>${tip}</title>
+        <rect x="${gw * i}" y="0" width="${gw}" height="${H}" fill="transparent"/>
+        <g opacity="${op}">${x.kwh ? `<rect x="${cx - bw / 2}" y="${yd}" width="${bw}" height="${H - pb - yd}" rx="2" fill="var(--c-dal)"/>` : ''}
+        ${x.peakKwh > 0.05 ? `<rect x="${cx - bw / 2}" y="${yt}" width="${bw}" height="${Math.max(1, yd - yt - 2)}" rx="2" fill="var(--c-piek)"/>` : ''}</g>
+        ${net}
+        <text class="${on ? 'ann-v' : 'ax'}" x="${cx}" y="${H - 6}" text-anchor="middle">${lab}</text>
+      </g>`;
+    }).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Geladen kWh per maand, verdeeld over dal en piek, met netto erboven">
+      <line class="grid" x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}"/>${svg}</svg>
+      <p class="chart-cap"><span class="sw" style="--c: var(--c-dal)"></span>dal <span class="sw" style="--c: var(--c-piek)"></span>piek${hasRates() ? ', netto erboven' : ''}</p>`;
+  }
+  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => sync.state !== 'loading' && renderChart()); });
+
+  // ── Peak / off-peak block ────────────────────────────────
+  function renderSplit(x) {
+    $('#kwh').textContent = F.num(x.kwh, 1) + ' kWh';
+    const d = x.kwh ? x.dalKwh / x.kwh : null;
+    $('#pd').innerHTML = x.kwh ? `<span style="--c: var(--c-dal); flex: ${x.dalKwh}"></span><span style="--c: var(--c-piek); flex: ${x.peakKwh}"></span>` : '';
+    $('#dal').innerHTML = d == null ? '–' : `${F.pct(d, { ratio: true })} <span class="small muted" style="letter-spacing:0">${F.num(x.dalKwh, 1)} kWh</span>`;
+    $('#piek').innerHTML = d == null ? '–' : `${F.pct(1 - d, { ratio: true })} <span class="small muted" style="letter-spacing:0">${F.num(x.peakKwh, 1)} kWh</span>`;
+    $('#rates').innerHTML = hasRates()
+      ? `Piek <b>${rate(cfg.peak)}</b> · Dal <b>${rate(cfg.offpeak)}</b><br>Vergoeding <b>${rate(cfg.lease)}</b>`
+      : '<span class="unknown">Nog niet ingevuld</span>';
+    $('#ratesBtn').textContent = hasRates() ? 'Tarieven wijzigen' : 'Tarieven invullen';
+  }
+
+  // ── Sessions table ───────────────────────────────────────
+  function renderTable(list) {
+    const thisYear = new Date().getFullYear();
+    $('#sessAside').textContent = list.length ? (list.length === 1 ? '1 sessie' : list.length + ' sessies') + ' · nieuwste eerst' : '';
+    if (!list.length) {
+      $('#rows').innerHTML = '';
+      $('#sessEmpty').innerHTML = `<div class="empty">${I('calendar')}<b>Geen sessies in deze periode</b><p>Kies een andere periode, of voeg een sessie toe die niet automatisch is gelogd.</p><button class="btn sm" data-act="add">${I('plus', 'sm')}Sessie toevoegen</button></div>`;
+      $('#more').hidden = true;
+      return;
+    }
+    $('#sessEmpty').innerHTML = '';
+    const vis = showAll ? list : list.slice(0, PAGE);
+    $('#rows').innerHTML = vis.map((s) => {
+      const share = s.kwh ? s.peakKwh / s.kwh : 0;
+      const pdc = s.est
+        ? `<span class="pd" title="Geschatte verdeling"><span class="bar"><span class="hatch" style="--c: var(--c-dal); flex: ${1 - share}"></span><span class="hatch" style="--c: var(--c-piek); flex: ${share}"></span></span><span class="tag plan">Schatting</span></span>`
+        : share < 0.005 ? `<span class="pd"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span>`
+        : share > 0.995 ? `<span class="pd"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span>`
+        : `<span class="pd"><span class="bar"><span style="--c: var(--c-dal); flex: ${1 - share}"></span><span style="--c: var(--c-piek); flex: ${share}"></span></span><small>${F.pct(share, { ratio: true })} piek</small></span>`;
+      const y = s.start.getFullYear();
+      const net = hasRates() ? `<td class="num ${s.net >= 0 ? 'pos' : 'neg'}" title="Vergoeding ${F.eur(s.rev, { cents: true })}, kosten ${F.eur(s.cost, { cents: true })}">${eurSigned(s.net)}</td>` : '<td class="num muted">–</td>';
+      return `<tr title="${esc(s.note)}">
+        <td>${F.date(s.start, 'kort')}${y !== thisYear ? ' ' + y : ''}</td>
+        <td class="hide-sm when">${esc(s.time)}${s.duration > 0 ? `<small>${dur(s.duration)}</small>` : ''}</td>
+        <td>${pdc}</td>
+        <td class="num">${F.num(s.kwh, 1)}</td>
+        ${net}
+        <td class="hide-sm">${SRC[s.src].html}</td>
+        <td class="act-col"><button class="icon-btn" data-del="${esc(s.id)}" aria-label="Sessie van ${F.date(s.start, 'kort')} verwijderen" title="Verwijderen">${I('trash')}</button></td>
+      </tr>`;
+    }).join('');
+    const more = $('#more');
+    more.hidden = list.length <= PAGE;
+    more.textContent = showAll ? 'Toon minder' : 'Toon alle ' + list.length + ' sessies';
+  }
+  $('#more').addEventListener('click', () => { showAll = !showAll; render(); });
+  $('#rows').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) remove(b.dataset.del); });
+  $('#sessEmpty').addEventListener('click', (e) => { const b = e.target.closest('[data-act="add"]'); if (b) openSheet('addSheet', b); });
+
+  // ── Delete with undo ─────────────────────────────────────
+  let undoT;
+  function remove(id) {
+    const idx = sessions.findIndex((s) => s.id === id); if (idx < 0) return;
+    const [gone] = sessions.splice(idx, 1);
+    deleted.add(id); saveSessions(); render();
+    clearTimeout(undoT);
+    $('#toastSlot').innerHTML = `<div class="toast" role="status">Sessie verwijderd<button id="undo">Ongedaan maken</button></div>`;
+    $('#undo').onclick = () => { sessions.splice(idx, 0, gone); deleted.delete(id); saveSessions(); $('#toastSlot').innerHTML = ''; render(); };
+    undoT = setTimeout(() => { $('#toastSlot').innerHTML = ''; }, 6000);
+  }
+
+  // ── Sheets ───────────────────────────────────────────────
+  let opener = null;
+  function openSheet(id, from) {
+    closeSheets(false);
+    opener = from || document.activeElement;
+    const sh = document.getElementById(id);
+    sh.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('open');
+    setTimeout(() => sh.querySelector('input')?.focus(), 60);
+  }
+  function closeSheets(restore = true) {
+    document.querySelectorAll('.sheet.open').forEach((s) => { s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); });
+    $('#scrim').classList.remove('open');
+    if (restore && opener && opener.isConnected) opener.focus();
+  }
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeSheets()));
+  $('#scrim').addEventListener('click', () => closeSheets());
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.sheet.open')) closeSheets(); });
+  $('#add').addEventListener('click', (e) => openSheet('addSheet', e.currentTarget));
+  $('#ratesBtn').addEventListener('click', (e) => openSheet('rateSheet', e.currentTarget));
+
+  // Tariffs: saved on every keystroke, like before.
+  const rIn = { peak: $('#rPeak'), offpeak: $('#rDal'), lease: $('#rLease') };
+  Object.entries(rIn).forEach(([k, el]) => {
+    el.value = cfg[k] ? String(cfg[k]).replace('.', ',') : '';
+    el.addEventListener('input', () => { cfg[k] = parseNum(el.value); store.set(CONFIG_KEY, cfg); render(); renderStatus(); });
   });
 
-  // ---- Analyse-sectie (grafiek, tarieven, sessietabel) op aanvraag ----
-  const analysisToggleBtn = document.getElementById('analysis-toggle');
-  const analysisSection = document.getElementById('analysis-section');
-  let analysisOpen = false;
-  analysisToggleBtn.addEventListener('click', () => {
-    analysisOpen = !analysisOpen;
-    analysisSection.hidden = !analysisOpen;
-    analysisToggleBtn.setAttribute('aria-expanded', String(analysisOpen));
-    document.getElementById('analysis-toggle-label').textContent = analysisOpen ? 'Verberg analyse en sessies' : 'Bekijk analyse en sessies';
+  // Add session
+  const resetForm = () => { $('#addForm').reset(); $('#fDate').value = toISO(new Date()); $('#fErr').hidden = true; };
+  resetForm();
+  $('#addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kwh = parseNum($('#fKwh').value), date = $('#fDate').value, time = $('#fTime').value;
+    const err = !date ? 'Kies een datum.' : !time ? 'Vul een starttijd in.' : !(kwh > 0) ? 'Vul het aantal geladen kWh in.' : '';
+    if (err) { $('#fErr').textContent = err; $('#fErr').hidden = false; return; }
+    sessions.push({
+      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+      date, time, duration: String(parseInt($('#fDur').value, 10) || ''), kwh: String(kwh),
+      note: $('#fNote').value.trim() || 'Handmatig toegevoegd',
+    });
+    saveSessions(); resetForm(); closeSheets(); render();
   });
+
+  // ── Reload ───────────────────────────────────────────────
+  async function reload() {
+    const b = $('#reload'); b.disabled = true;
+    sync.state = 'loading'; renderStatus();
+    try { await load(); } finally { b.disabled = false; renderStatus(); render(); }
+  }
+  $('#reload').addEventListener('click', reload);
+  $('#themeBtn').addEventListener('click', () => Design.theme.toggle());
 
   function render() {
-    const list = filteredComputed();
-    renderHero(list);
-    renderChart(list);
-    renderTable(list);
+    if (!rStart) return;
+    const list = listIn(rStart, rEnd), x = sum(list);
+    renderAnswer(list, x); renderChart(); renderSplit(x); renderTable(list);
   }
 
+  Design.icons.mount();
   (async () => {
-    renderSettingsSummary();
-    sessions = await loadSessions();
-    syncStateData = await fetchSyncState();
-    renderSyncBadge();
-    if (!config.peak && !config.offpeak && !config.lease && !settingsTouched) {
-      setSettingsOpen(true);
-    }
+    sync.state = 'loading';
+    await load();
+    renderStatus();
     setPreset('month');
   })();
 })();
