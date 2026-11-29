@@ -491,8 +491,9 @@ a.app-card:active { transform: scale(.985); }
 .rise { animation: rise var(--t-slow) var(--ease) both; }
 
 /* ── Charge ───────────────────────────────────────────── */
-/* One column, one big number, one chart with one measure at a time (like Tesla's charge stats). */
-:root { --c-piek: var(--d-violet); --c-dal: var(--d-blue); }
+/* Wide dashboard: four figure cards that pick the chart's measure, a monthly chart, the sessions beside it. */
+/* Series bound once to Design data colours (see register in richtlijnen §14) */
+:root { --c-marge: var(--d-green); --c-verg: var(--d-blue); --c-kosten: color-mix(in srgb, var(--ink) 30%, var(--bg)); --c-kwh: var(--d-violet); }
 
 .notices { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
 .notices:empty { display: none; }
@@ -500,38 +501,67 @@ a.app-card:active { transform: scale(.985); }
 .notice p + p { margin-top: 4px; }
 .mstatus { display: none; margin: -8px 0 0; }
 
-.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-5); }
+.nav { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-5); flex-wrap: wrap; }
 .step { display: inline-flex; align-items: center; gap: 2px; }
-.step .now { min-width: 9.5em; text-align: center; font-size: var(--fs-md); font-weight: 500; }
+.step .now { min-width: 9.5em; text-align: center; font-size: var(--fs-lg); font-weight: 500; letter-spacing: -.01em; }
 .icon-btn:disabled { opacity: .3; pointer-events: none; }
 
-.answer { margin-top: var(--s-7); }
-.sum { margin-top: var(--s-3); font-size: var(--fs-base); color: var(--ink-2); min-height: 1.5em; }
-.sum b { color: var(--ink); font-weight: 500; }
+/* Figure cards: hover and focus react like Hub's app cards (lift, coloured edge, tile tilts). */
+.kpis { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: var(--s-3); margin-top: var(--s-5); }
+.kpi { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-3); min-width: 0; padding: var(--s-4) var(--s-5) var(--s-4); text-align: left; font: inherit; color: inherit;
+  border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--hair); cursor: pointer;
+  transition: border-color var(--t-fast), transform var(--t-med) var(--ease), box-shadow var(--t-fast); }
+.kpi .top { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-md); color: var(--ink-2); }
+.kpi .tile { transition: background var(--t-fast), color var(--t-fast), transform var(--t-med) var(--ease); }
+.kpi .v { align-self: end; font-size: var(--fs-3xl); font-weight: 300; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi .v .u { font-size: .45em; color: var(--ink-3); letter-spacing: 0; margin-left: .2em; }
+.kpi .v .cur { font-size: .5em; color: var(--ink-3); letter-spacing: 0; margin-right: .1em; vertical-align: .5em; }
+.kpi.hero .v { font-size: clamp(44px, 4.6vw, 64px); }
+.kpi .spark { display: block; width: 100%; height: 34px; }
+.kpi .spark rect { fill: color-mix(in srgb, var(--c) 30%, transparent); }
+.kpi .spark rect.on { fill: var(--c); }
+.kpi .hint { position: absolute; top: var(--s-4); right: var(--s-4); font-size: var(--fs-xs); color: var(--ink-3); opacity: 0; transition: opacity var(--t-fast); }
+.kpi[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.kpi[aria-pressed="true"] .tile { background: var(--c); color: var(--c-ink, var(--bg)); }
+.kpi:disabled { cursor: default; }
+.kpi:disabled .v { color: var(--ink-3); }
+@media (hover: hover) {
+  .kpi:not(:disabled):hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); transform: translateY(-2px); }
+  .kpi:not(:disabled):hover .tile { background: var(--c); color: var(--c-ink, var(--bg)); transform: rotate(-6deg) scale(1.06); }
+  .kpi:not(:disabled):not([aria-pressed="true"]):hover .hint { opacity: 1; }
+}
+.kpi:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kpi:active:not(:disabled) { transform: scale(.99); }
 
-.graph { margin-top: var(--s-7); }
-.graph-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); min-height: 32px; }
-.seg.sm button { height: 26px; padding: 0 12px; font-size: var(--fs-sm); }
-.chart { min-height: 220px; }
-.chart .b { fill: color-mix(in srgb, var(--ink) 22%, transparent); transition: fill var(--t-fast); }
-.chart .b.neg { fill: color-mix(in srgb, var(--neg) 45%, transparent); }
+.l2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--s-8); margin-top: var(--s-8); align-items: start; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-4); }
+.chart-head h2 { font-size: var(--fs-lg); font-weight: 500; letter-spacing: -.01em; }
+.legend { display: flex; align-items: center; gap: var(--s-4); font-size: var(--fs-sm); color: var(--ink-2); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart { position: relative; min-height: 300px; }
 .chart .col { cursor: pointer; outline: none; }
 .chart .col .hl { fill: transparent; transition: fill var(--t-fast); }
-.chart .col.on .b { fill: var(--ink); }
-.chart .col.on .b.neg { fill: var(--neg); }
+.chart .col .bars { transition: opacity var(--t-fast); }
 .chart .col:focus-visible .hl { fill: var(--track); stroke: var(--accent); stroke-width: 2; }
-@media (hover: hover) { .chart .col:hover .b { fill: var(--ink); } .chart .col:hover .b.neg { fill: var(--neg); } .chart .col:hover .hl { fill: var(--track); } }
-.chart .avg { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; }
-.chart .avg-t { font-size: var(--fs-xs); fill: var(--ink-3); }
-.readout { margin-top: var(--s-3); min-height: 1.5em; font-size: var(--fs-md); color: var(--ink-2); }
-.readout b { color: var(--ink); font-weight: 500; }
+@media (hover: hover) { .chart .col:hover .hl { fill: var(--track); } .chart .col:hover .bars { opacity: 1; } }
+.chart .val { font-size: var(--fs-xs); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .val.pos { fill: var(--pos); } .chart .val.neg { fill: var(--neg); }
+.chart .on .val { font-weight: 600; }
+.chart .on .ax { fill: var(--ink); font-weight: 500; }
+.ctip { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; display: grid; grid-template-columns: auto auto; column-gap: var(--s-4); padding: 8px 12px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--fs-sm); line-height: 1.6; box-shadow: var(--shadow); opacity: 0; transition: opacity var(--t-fast); white-space: nowrap; }
+.ctip.on { opacity: 1; }
+.ctip b { grid-column: 1 / -1; font-weight: 500; }
+.ctip .v { text-align: right; font-variant-numeric: tabular-nums; }
+.ctip .k { opacity: .7; }
+.chart-foot { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--ink-3); }
 
-.recent { margin-top: var(--s-9); }
-.list > li:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.list .main .d { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.list .tag { height: 18px; font-size: var(--fs-xs); padding: 0 7px; }
-.list .amt { text-align: right; white-space: nowrap; }
-.more { margin-top: var(--s-4); }
+.side .sh { margin-top: 0; }
+.side .list > li:first-child { border-top: 0; }
+.link-row .amt { flex: none; text-align: right; display: grid; gap: 0; font-variant-numeric: tabular-nums; }
+.link-row .amt b { font-weight: 500; }
+.link-row .amt .sub { font-size: var(--fs-xs); color: var(--ink-3); }
+.link-row .name .d { white-space: nowrap; }
+.more { margin-top: var(--s-3); }
 
 .dl { display: grid; gap: 0; }
 .dl div { display: flex; justify-content: space-between; gap: var(--s-4); padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-base); }
@@ -548,12 +578,27 @@ a.app-card:active { transform: scale(.985); }
 .toast button { height: 30px; padding: 0 12px; border-radius: var(--r-pill); color: var(--bg); font-weight: 500; background: color-mix(in srgb, var(--bg) 16%, transparent); }
 .toast button:hover { background: color-mix(in srgb, var(--bg) 26%, transparent); }
 
+@media (max-width: 1000px) {
+  .l2 { grid-template-columns: 1fr; gap: var(--s-8); }
+}
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi.hero { grid-column: 1 / -1; }
+}
 @media (max-width: 560px) {
   .app-header .status { display: none; }
   .mstatus { display: flex; }
-  .step .now { min-width: 7.5em; }
-  .answer { margin-top: var(--s-6); }
-  .num-hero { font-size: 60px; }
+  .nav { justify-content: space-between; }
+  .step .now { min-width: 7.5em; font-size: var(--fs-md); }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+  .kpi { padding: var(--s-3); gap: var(--s-2); }
+  .kpi .top { font-size: var(--fs-sm); }
+  .kpi:not(.hero) .tile { display: none; }
+  .kpi .v { font-size: var(--fs-lg); letter-spacing: -.01em; }
+  .kpi .v .cur { vertical-align: .3em; }
+  .kpi .spark { height: 24px; }
+  .kpi.hero .v { font-size: 52px; }
+  .kpi .hint { display: none; }
 }
 </style>
 <script>
@@ -722,7 +767,7 @@ Design.theme.init('charge');
 </script>
 </head>
 <body>
-<div class="page narrow">
+<div class="page">
   <header class="app-header">
     <span class="brand">Charge</span>
     <div class="right">
@@ -747,28 +792,22 @@ Design.theme.init('charge');
     </div>
   </div>
 
-  <section class="answer">
-    <p class="label" id="lbl">Marge</p>
-    <div class="num-hero" id="hero" style="margin-top: var(--s-2)"><span class="skel" style="display:inline-block; width: 4.2em; height: .9em"></span></div>
-    <p class="sum" id="sum"><span class="skel" style="display:inline-block; width: 60%"></span></p>
+  <section class="kpis" id="kpis" aria-label="Cijfers van de periode">
+    <div class="skel" style="height: 150px; border-radius: var(--r-lg)"></div><div class="skel" style="height: 150px; border-radius: var(--r-lg)"></div><div class="skel" style="height: 150px; border-radius: var(--r-lg)"></div><div class="skel" style="height: 150px; border-radius: var(--r-lg)"></div>
   </section>
 
-  <section class="graph">
-    <div class="graph-head">
-      <span class="label" id="gTitle"></span>
-      <div class="seg sm" id="metric" role="group" aria-label="Maat in de grafiek">
-        <button aria-pressed="true" data-k="net">Marge</button><button aria-pressed="false" data-k="rev">Vergoeding</button><button aria-pressed="false" data-k="kwh">kWh</button>
-      </div>
+  <section class="l2">
+    <div>
+      <div class="chart-head"><h2 id="gTitle">Per maand</h2><div class="legend" id="legend"></div></div>
+      <div class="chart" id="chart"><div class="skel" style="height: 300px; border-radius: var(--r-lg)"></div></div>
+      <p class="chart-foot" id="chartFoot"></p>
     </div>
-    <div class="chart" id="chart"><div class="skel" style="height: 220px; border-radius: var(--r-lg)"></div></div>
-    <p class="readout" id="readout" aria-live="polite"></p>
-  </section>
-
-  <section class="recent">
-    <div class="sh"><h2>Sessies</h2><span class="aside" id="cnt"></span></div>
-    <ul class="list interactive" id="list"></ul>
-    <div id="listEmpty"></div>
-    <button class="btn quiet sm more" id="more" hidden></button>
+    <div class="side">
+      <div class="sh"><h2>Sessies</h2><span class="aside" id="cnt"></span></div>
+      <ul class="list" id="list"></ul>
+      <div id="listEmpty"></div>
+      <button class="btn quiet sm more" id="more" hidden></button>
+    </div>
   </section>
 </div>
 
@@ -912,41 +951,237 @@ Design.theme.init('charge');
     store.set(DELETED_KEY, [...deleted]);
   };
   // ── Period: a month or a year, browsed with ‹ › ──────────
-  let scope = 'm', cur = monthStart(new Date()), metric = 'net', sel = null, hover = null, showAll = false;
-  const PAGE5 = 5;
+  let scope = 'm', cur = monthStart(new Date()), metric = 'net', showAll = false;
+  const PAGE_N = 6;
   function firstSession() {
     const d = sessions.map((s) => s.date).sort()[0];
     return d ? new Date(d + 'T00:00:00') : new Date();
   }
   const inRange = (a, b) => (s) => s.start >= a && s.start < new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
-  const range = () => scope === 'm'
-    ? [cur, new Date(cur.getFullYear(), cur.getMonth() + 1, 0)]
-    : [new Date(cur.getFullYear(), 0, 1), new Date(cur.getFullYear(), 11, 31)];
+  const monthEnd = (m) => new Date(m.getFullYear(), m.getMonth() + 1, 0);
+  const range = () => scope === 'm' ? [cur, monthEnd(cur)] : [new Date(cur.getFullYear(), 0, 1), new Date(cur.getFullYear(), 11, 31)];
   const listIn = (a, b) => sessions.map(compute).filter(inRange(a, b)).sort((x, y) => y.start - x.start);
   const cap = (t) => t[0].toUpperCase() + t.slice(1);
+  const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
-  function go(d) { cur = d; sel = null; hover = null; showAll = false; render(); }
-  function setScope(s) {
-    scope = s; const now = new Date();
-    $('#scope').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === s)));
-    go(s === 'm' ? monthStart(now) : new Date(now.getFullYear(), 0, 1));
-  }
-  $('#scope').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setScope(b.dataset.s); });
+  function setScopeBtns() { $('#scope').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === scope))); }
+  function go(d) { cur = d; showAll = false; render(); }
+  $('#scope').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.dataset.s === scope) return;
+    const now = new Date(); scope = b.dataset.s; setScopeBtns();
+    // Month → year keeps the year you were looking at; year → month opens the latest month of that year.
+    go(scope === 'y' ? new Date(cur.getFullYear(), 0, 1) : (cur.getFullYear() === now.getFullYear() ? monthStart(now) : new Date(cur.getFullYear(), 11, 1)));
+  });
   $('#prev').addEventListener('click', () => go(scope === 'm' ? new Date(cur.getFullYear(), cur.getMonth() - 1, 1) : new Date(cur.getFullYear() - 1, 0, 1)));
   $('#next').addEventListener('click', () => go(scope === 'm' ? new Date(cur.getFullYear(), cur.getMonth() + 1, 1) : new Date(cur.getFullYear() + 1, 0, 1)));
-  $('#metric').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    metric = b.dataset.k;
-    $('#metric').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.k === metric)));
-    renderChart();
-  });
 
   function renderNav() {
     const now = new Date(), first = firstSession();
-    $('#now').textContent = scope === 'm' ? F.date(cur, 'maand') : String(cur.getFullYear());
+    $('#now').textContent = scope === 'm' ? cap(F.date(cur, 'maand')) : String(cur.getFullYear());
     $('#prev').disabled = scope === 'm' ? cur <= monthStart(first) : cur.getFullYear() <= first.getFullYear();
     $('#next').disabled = scope === 'm' ? cur >= monthStart(now) : cur.getFullYear() >= now.getFullYear();
   }
+
+  // ── The months the chart and the sparklines show ─────────
+  // A year shows its twelve months. A month shows the year up to it, so the picked month sits in context
+  // and the window does not jump while you browse within the last twelve months.
+  let chartW = 0;
+  function windowMonths() {
+    const now = monthStart(new Date());
+    if (scope === 'y') return Array.from({ length: 12 }, (_, i) => new Date(cur.getFullYear(), i, 1));
+    const n = chartW && chartW < 560 ? 6 : 12;
+    const end = (now - cur) / 864e5 < 31 * (n - 1) ? now : cur;
+    // Start no earlier than the first session: empty months before it only take room.
+    const first = monthStart(firstSession());
+    const out = Array.from({ length: n }, (_, i) => new Date(end.getFullYear(), end.getMonth() - (n - 1) + i, 1)).filter((m) => m >= first);
+    return out.length ? out : [end];
+  }
+  function monthStats() {
+    const all = sessions.map(compute);
+    return windowMonths().map((m) => ({ m, ...sum(all.filter(inRange(m, monthEnd(m)))) }));
+  }
+  const isSel = (m) => scope === 'm' ? sameMonth(m, cur) : true;
+
+  // ── Figure cards: each one is also the switch for the chart below ──
+  const BOLT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/></svg>';
+  const KPI = [
+    { k: 'net', name: 'Marge', c: 'var(--c-marge)', ico: () => I('sparkle'), hero: true },
+    { k: 'rev', name: 'Vergoeding', c: 'var(--c-verg)', ico: () => I('arrow-down') },
+    { k: 'cost', name: 'Kosten', c: 'var(--c-kosten)', ci: 'var(--ink)', ico: () => I('arrow-up') },
+    { k: 'kwh', name: 'Geladen', c: 'var(--c-kwh)', ico: () => BOLT },
+  ];
+  const metricOf = () => hasRates() ? metric : 'kwh';
+  function valHTML(k, v, n) {
+    if (!n) return '<span class="muted">–</span>';
+    if (k === 'kwh') return `${F.num(v, v >= 100 ? 0 : 1)}<span class="u">kWh</span>`;
+    if (!hasRates()) return '<span class="muted">–</span>';
+    const sign = k === 'net' ? (v < 0 ? '-' : '+') : '';
+    return `<span class="cur">${sign}€</span>${F.num(Math.abs(v), 2)}`;
+  }
+  function spark(stats, k) {
+    const max = Math.max(...stats.map((x) => Math.abs(x[k])), 0.01), n = stats.length, w = 120 / n;
+    return `<svg class="spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">${stats.map((x, i) => {
+      const h = x.n ? Math.max(1.5, Math.abs(x[k]) / max * 32) : 0;
+      return h ? `<rect class="${isSel(x.m) ? 'on' : ''}" x="${i * w + w * .18}" y="${34 - h}" width="${w * .64}" height="${h}" rx="1"/>` : '';
+    }).join('')}</svg>`;
+  }
+  function renderKpis(x, stats) {
+    const k0 = metricOf();
+    $('#kpis').innerHTML = KPI.map((d) => {
+      const off = d.k !== 'kwh' && !hasRates();
+      const hint = d.k === 'net' ? 'toon vergoeding en kosten' : 'toon in grafiek';
+      return `<button class="kpi${d.hero ? ' hero' : ''}" data-k="${d.k}" style="--c: ${d.c}${d.ci ? '; --c-ink: ' + d.ci : ''}" aria-pressed="${k0 === d.k}" ${off ? 'disabled' : ''}>
+        <span class="top"><span class="tile sm">${d.ico()}</span>${d.name}</span>
+        <span class="hint">${hint}</span>
+        <span class="v">${valHTML(d.k, x[d.k], x.n)}</span>
+        ${sessions.length && !off ? spark(stats, d.k) : '<span class="spark"></span>'}
+      </button>`;
+    }).join('');
+  }
+  $('#kpis').addEventListener('click', (e) => {
+    const b = e.target.closest('.kpi'); if (!b || b.disabled) return;
+    metric = b.dataset.k; render();
+    if (e.detail === 0) $(`#kpis .kpi[data-k="${metric}"]`)?.focus(); // keyboard: keep focus on the card
+  });
+
+  // ── Chart: per month. Marge shows reimbursement next to costs, with the margin on top. ──
+  const fmtVal = (v, k) => k === 'kwh' ? F.num(v, 1) + ' kWh' : k === 'net' ? eurSigned(v) : F.eur(v, { cents: true });
+  const short = (v, k) => k === 'kwh' ? F.num(v, 0) : k === 'net' ? F.eurCompact(v, { plus: true }) : F.eurCompact(v);
+  let C = { months: [] };
+  function renderChart(stats) {
+    const el = $('#chart'), k = metricOf();
+    chartW = Math.round(el.clientWidth);
+    const title = { net: 'Vergoeding en kosten per maand', rev: 'Vergoeding per maand', cost: 'Kosten per maand', kwh: 'Geladen per maand' }[k];
+    $('#gTitle').textContent = title;
+    $('#legend').innerHTML = k === 'net'
+      ? `<span><span class="sw" style="--c: var(--c-verg)"></span>Vergoeding</span><span><span class="sw" style="--c: var(--c-kosten)"></span>Kosten</span><span class="pos">+€ marge</span>`
+      : '';
+    if (!stats.some((x) => x.n)) {
+      el.innerHTML = sessions.length
+        ? `<div class="empty">${I('bars')}<b>Geen sessies in deze periode</b><p>Blader met de pijlen naar een andere ${scope === 'm' ? 'maand' : 'jaar'}.</p></div>`
+        : `<div class="empty">${I('bars')}<b>Nog geen laadsessies</b><p>Zodra de sync een sessie heeft gelogd, zie je hier per maand je vergoeding, kosten en marge.</p></div>`;
+      $('#chartFoot').textContent = '';
+      return;
+    }
+    const W = Math.max(280, chartW || 700), H = 300, pt = 26, pb = 26, base = H - pb;
+    const n = stats.length, gw = W / n;
+    const top = (x) => k === 'net' ? Math.max(x.rev, x.cost) : Math.abs(x[k]);
+    const max = Math.max(...stats.map(top), 0.01) * 1.05;
+    const y = (v) => base - (Math.abs(v) / max) * (base - pt);
+    const multiYear = stats[0].m.getFullYear() !== stats[n - 1].m.getFullYear();
+    C = { months: [], k, W };
+    const cols = stats.map((x, i) => {
+      const cx = gw * i + gw / 2, on = isSel(x.m);
+      const lab = (multiYear && x.m.getMonth() === 0) ? F.date(x.m, 'maandKort') : F.date(x.m, 'kort').split(' ')[1];
+      let bars = '', val = '';
+      if (x.n) {
+        if (k === 'net') {
+          const bw = Math.min(22, gw * .3), g = Math.min(3, gw * .04);
+          bars = `<rect x="${cx - bw - g / 2}" y="${y(x.rev)}" width="${bw}" height="${base - y(x.rev)}" rx="3" fill="var(--c-verg)"/>
+                  <rect x="${cx + g / 2}" y="${y(x.cost)}" width="${bw}" height="${base - y(x.cost)}" rx="3" fill="var(--c-kosten)"/>`;
+          val = `<text class="val ${x.net >= 0 ? 'pos' : 'neg'}" x="${cx}" y="${y(top(x)) - 8}" text-anchor="middle">${short(x.net, 'net')}</text>`;
+        } else {
+          const bw = Math.min(34, gw * .56), c = { rev: 'var(--c-verg)', cost: 'var(--c-kosten)', kwh: 'var(--c-kwh)' }[k];
+          bars = `<rect x="${cx - bw / 2}" y="${y(x[k])}" width="${bw}" height="${Math.max(2, base - y(x[k]))}" rx="3" fill="${c}"/>`;
+          val = `<text class="val" x="${cx}" y="${y(x[k]) - 8}" text-anchor="middle">${short(x[k], k)}</text>`;
+        }
+      }
+      const tip = x.n ? `${cap(F.date(x.m, 'maand'))}: ${hasRates() ? `vergoeding ${F.eur(x.rev, { cents: true })}, kosten ${F.eur(x.cost, { cents: true })}, marge ${eurSigned(x.net)}, ` : ''}${F.num(x.kwh, 1)} kWh` : cap(F.date(x.m, 'maand')) + ': geen sessies';
+      C.months[i] = { x, cx, top: x.n ? y(top(x)) : base };
+      return `<g class="col${on && scope === 'm' ? ' on' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="${tip}. Bekijk deze maand.">
+        <rect class="hl" x="${gw * i + 2}" y="0" width="${gw - 4}" height="${base + 4}" rx="8"/>
+        <g class="bars" opacity="${on ? 1 : .4}">${bars}</g>${val}
+        <text class="ax" x="${cx}" y="${H - 7}" text-anchor="middle">${lab}</text></g>`;
+    }).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${title}">
+      <line class="grid" x1="0" x2="${W}" y1="${base}" y2="${base}"/>${cols}</svg>
+      <div class="ctip" id="ctip" aria-hidden="true"></div>`;
+    $('#chartFoot').textContent = scope === 'm' ? 'Wijs een maand aan voor de cijfers, klik om die maand te bekijken.' : 'Wijs een maand aan voor de cijfers, klik om die maand te openen.';
+  }
+  function showTip(i) {
+    const t = $('#ctip'), m = C.months[i]; if (!t || !m) return;
+    const x = m.x, row = (k, v) => `<span class="k">${k}</span><span class="v">${v}</span>`;
+    t.innerHTML = `<b>${cap(F.date(x.m, 'maand'))}</b>` + (!x.n ? row('Geen sessies', '')
+      : (hasRates() ? row('Vergoeding', F.eur(x.rev, { cents: true })) + row('Kosten', F.eur(-x.cost, { cents: true })) + row('Marge', eurSigned(x.net)) : '')
+        + row('Geladen', F.num(x.kwh, 1) + ' kWh') + row('Sessies', x.n));
+    const w = t.offsetWidth, h = t.offsetHeight;
+    const left = Math.max(0, Math.min(C.W - w, m.cx - w / 2));
+    t.style.transform = `translate(${left}px, ${Math.max(-10, m.top - h - 26)}px)`;
+    t.classList.add('on');
+  }
+  const hideTip = () => $('#ctip')?.classList.remove('on');
+  function pickMonth(i, refocus) {
+    const m = C.months[i]; if (!m) return;
+    scope = 'm'; setScopeBtns(); hideTip(); go(m.x.m);
+    if (refocus) { const j = C.months.findIndex((c) => sameMonth(c.x.m, m.x.m)); $(`#chart .col[data-i="${j}"]`)?.focus(); }
+  }
+  const chart = $('#chart');
+  chart.addEventListener('pointerover', (e) => { const g = e.target.closest('.col'); if (g) showTip(+g.dataset.i); });
+  chart.addEventListener('pointerleave', hideTip);
+  chart.addEventListener('focusin', (e) => { const g = e.target.closest('.col'); if (g) showTip(+g.dataset.i); });
+  chart.addEventListener('focusout', hideTip);
+  chart.addEventListener('click', (e) => { const g = e.target.closest('.col'); if (g) pickMonth(+g.dataset.i, false); });
+  chart.addEventListener('keydown', (e) => {
+    const g = e.target.closest('.col'); if (!g) return;
+    const i = +g.dataset.i;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickMonth(i, true); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      $(`#chart .col[data-i="${Math.max(0, Math.min(C.months.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))}"]`)?.focus();
+    }
+  });
+  // Redraw only when the width changes: mobile browsers fire resize while scrolling (address bar).
+  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
+    if (sync.state === 'loading' || Math.round(chart.clientWidth) === chartW) return; render();
+  }); });
+
+  // ── Sessions: rows that react like Hub's, newest first ───
+  const shortDate = (d) => F.date(d, 'kort') + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+  const fullDate = (d) => cap(F.date(d, 'dagDatum'));
+  function renderList(list) {
+    $('#cnt').textContent = list.length ? (list.length === 1 ? '1 sessie' : list.length + ' sessies') : '';
+    if (!list.length) {
+      $('#list').innerHTML = '';
+      $('#listEmpty').innerHTML = `<div class="empty">${I('calendar')}<b>Geen sessies in deze periode</b><p>Voeg een sessie toe die niet automatisch is gelogd.</p><button class="btn sm" data-act="add">${I('plus', 'sm')}Sessie toevoegen</button></div>`;
+      $('#more').hidden = true;
+      return;
+    }
+    $('#listEmpty').innerHTML = '';
+    const vis = showAll ? list : list.slice(0, PAGE_N);
+    $('#list').innerHTML = vis.map((s) => `<li><a class="link-row compact" href="#" data-id="${esc(s.id)}" style="--c: var(--accent)" aria-label="Details van ${fullDate(s.start)}">
+      <span class="tile sm">${BOLT}</span>
+      <span class="main"><span class="name"><span class="d">${shortDate(s.start)}</span>${SRC[s.src].html}${s.est ? '<span class="tag plan" title="Piek/dal-verdeling geschat, dus de kosten ook">Schatting</span>' : ''}</span>
+        <span class="desc">${esc(s.time)}${s.duration > 0 ? ' · ' + dur(s.duration) : ''} · ${F.num(s.kwh, 1)} kWh</span></span>
+      <span class="amt">${hasRates() ? `<b class="${s.net >= 0 ? 'pos' : 'neg'}">${eurSigned(s.net)}</b><span class="sub">${F.eur(s.rev, { cents: true })} − ${F.eur(s.cost, { cents: true })}</span>` : `<b>${F.num(s.kwh, 1)} kWh</b>`}</span>
+      ${I('arrow-right', 'go sm')}
+    </a></li>`).join('');
+    const more = $('#more');
+    more.hidden = list.length <= PAGE_N;
+    more.textContent = showAll ? 'Minder tonen' : 'Alle ' + list.length + ' sessies';
+  }
+  $('#more').addEventListener('click', () => { showAll = !showAll; renderList(listIn(...range())); });
+  $('#list').addEventListener('click', (e) => { const a = e.target.closest('a[data-id]'); if (a) { e.preventDefault(); openDetail(a.dataset.id, a); } });
+
+  // ── Session detail (also where you delete) ───────────────
+  function openDetail(id, from) {
+    const raw = sessions.find((x) => x.id === id); if (!raw) return;
+    const s = compute(raw);
+    $('#dTitle').textContent = fullDate(s.start);
+    const row = (k, v, cls = '') => `<div class="${cls}"><span>${k}</span><span>${v}</span></div>`;
+    $('#dBody').innerHTML = `<div class="dl">
+        ${row('Start', esc(s.time))}
+        ${s.duration > 0 ? row('Duur', dur(s.duration)) : row('Duur', '<span class="unknown">onbekend</span>')}
+        ${row('Geladen', F.num(s.kwh, 2) + ' kWh')}
+        ${row('Waarvan in het dal', F.num(s.dalKwh, 2) + ' kWh' + (s.est ? ' <span class="tag plan">Schatting</span>' : ''))}
+        ${row('Waarvan in de piek', F.num(s.peakKwh, 2) + ' kWh')}
+        ${hasRates() ? row('Vergoeding', F.eur(s.rev, { cents: true })) + row('Kosten', F.eur(-s.cost, { cents: true })) + row('Marge', `<span class="${s.net >= 0 ? 'pos' : 'neg'}">${eurSigned(s.net)}</span>`, 'total') : ''}
+      </div>
+      <p class="d-note">${esc(s.note || SRC[s.src].label)}</p>
+      <div class="d-actions"><button class="btn danger sm" data-del="${esc(s.id)}">${I('trash', 'sm')}Verwijderen</button></div>`;
+    openSheet('detailSheet', from);
+  }
+  $('#dBody').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { closeSheets(false); remove(b.dataset.del); } });
+  $('#listEmpty').addEventListener('click', (e) => { const b = e.target.closest('[data-act="add"]'); if (b) openSheet('addSheet', b); });
 
   // ── Status and notices ───────────────────────────────────
   function renderStatus() {
@@ -977,164 +1212,6 @@ Design.theme.init('charge');
     if (b.dataset.act === 'rates') openSheet('rateSheet', b);
     if (b.dataset.act === 'reload') reload();
   });
-
-  // ── The answer: margin as one number, the rest in one line ──
-  function renderAnswer(x) {
-    if (!hasRates()) {
-      $('#lbl').textContent = 'Geladen';
-      $('#hero').innerHTML = x.n ? `${F.num(x.kwh, 1)}<span class="cur" style="vertical-align: 0; margin-left: .15em">kWh</span>` : '<span class="muted">–</span>';
-      $('#sum').innerHTML = x.n ? (x.n === 1 ? '1 sessie' : x.n + ' sessies') : 'Geen sessies in deze periode.';
-      return;
-    }
-    $('#lbl').textContent = 'Marge';
-    $('#hero').innerHTML = x.n ? `<span class="cur">${x.net < 0 ? '-€' : '+€'}</span>${F.num(Math.abs(x.net), 2)}` : '<span class="muted">–</span>';
-    $('#sum').innerHTML = x.n
-      ? `<b>${F.eur(x.rev)}</b> vergoeding · <b>${F.eur(x.cost)}</b> kosten · ${F.num(x.kwh)} kWh`
-      : 'Geen sessies in deze periode.';
-  }
-
-  // ── Chart: one measure, per day (month) or per month (year) ──
-  const metricOf = () => hasRates() ? metric : 'kwh';
-  const fmtVal = (v, k) => k === 'kwh' ? F.num(v, 1) + ' kWh' : k === 'net' ? eurSigned(v) : F.eur(v, { cents: true });
-  function buckets() {
-    const all = sessions.map(compute);
-    if (scope === 'm') {
-      const days = new Date(cur.getFullYear(), cur.getMonth() + 1, 0).getDate();
-      return Array.from({ length: days }, (_, i) => {
-        const d = new Date(cur.getFullYear(), cur.getMonth(), i + 1);
-        return { key: d, label: i + 1, axis: [1, 8, 15, 22, 29].includes(i + 1), name: cap(F.date(d, 'dagDatum')), ...sum(all.filter(inRange(d, d))) };
-      });
-    }
-    return Array.from({ length: 12 }, (_, i) => {
-      const m = new Date(cur.getFullYear(), i, 1), e = new Date(cur.getFullYear(), i + 1, 0);
-      return { key: m, label: F.date(m, 'kort').split(' ')[1], axis: true, name: cap(F.date(m, 'maand')), ...sum(all.filter(inRange(m, e))) };
-    });
-  }
-  let B = [], lastW = 0;
-  function renderChart() {
-    const el = $('#chart'), k = metricOf();
-    $('#metric').hidden = !hasRates();
-    $('#gTitle').textContent = scope === 'm' ? 'Per dag' : 'Per maand';
-    B = buckets();
-    if (!B.some((b) => b.n)) {
-      el.innerHTML = sessions.length
-        ? `<div class="empty">${I('bars')}<b>Geen sessies in deze periode</b><p>Blader met de pijlen naar een andere ${scope === 'm' ? 'maand' : 'jaar'}.</p></div>`
-        : `<div class="empty">${I('bars')}<b>Nog geen laadsessies</b><p>Zodra de sync een sessie heeft gelogd, zie je die hier.</p></div>`;
-      $('#readout').textContent = ''; lastW = Math.round(el.clientWidth);
-      return;
-    }
-    const W = Math.max(280, Math.round(el.clientWidth || 640)), H = 220, pt = 14, pb = 24, base = H - pb; lastW = Math.round(el.clientWidth);
-    const max = Math.max(...B.map((b) => Math.abs(b[k])), 0.01) * 1.1;
-    const y = (v) => base - (Math.abs(v) / max) * (base - pt);
-    const gw = W / B.length, bw = Math.max(3, Math.min(scope === 'm' ? 10 : 28, gw * .6));
-    const withData = B.filter((b) => b.n), avg = withData.length ? withData.reduce((a, b) => a + b[k], 0) / withData.length : 0;
-    // Average line in the year view; its label goes on the side where the bars are lowest.
-    let avgSvg = '';
-    if (scope === 'y' && withData.length > 1) {
-      const side = (xs) => Math.max(0, ...xs.map((b) => Math.abs(b[k])));
-      const left = side(B.slice(0, 3)) < side(B.slice(-3));
-      avgSvg = `<line class="avg" x1="0" x2="${W}" y1="${y(avg)}" y2="${y(avg)}"/><text class="avg-t" x="${left ? 0 : W}" y="${y(avg) - 5}" text-anchor="${left ? 'start' : 'end'}">gemiddeld ${fmtVal(avg, k)}</text>`;
-    }
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${scope === 'm' ? 'Per dag' : 'Per maand'}">
-      <line class="grid" x1="0" x2="${W}" y1="${base}" y2="${base}"/>${avgSvg}
-      ${B.map((b, i) => {
-        const cx = gw * i + gw / 2, v = b[k];
-        return `<g class="col${sel === i ? ' on' : ''}" data-i="${i}" ${b.n ? `tabindex="0" role="button" aria-label="${b.name}: ${fmtVal(v, k)}"` : ''}>
-          <rect class="hl" x="${gw * i + 1}" y="0" width="${Math.max(1, gw - 2)}" height="${base}" rx="6"/>
-          ${b.n ? `<rect class="b${v < 0 ? ' neg' : ''}" x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(2, base - y(v))}" rx="${Math.min(3, bw / 2)}"/>` : ''}
-          ${b.axis ? `<text class="ax" x="${cx}" y="${H - 6}" text-anchor="middle">${b.label}</text>` : ''}
-        </g>`;
-      }).join('')}
-    </svg>`;
-    renderReadout();
-  }
-  // Under the chart: what the bar under the pointer or the picked bar is worth. No legend, no captions.
-  function renderReadout() {
-    const r = $('#readout'), i = hover ?? sel, b = B[i];
-    if (!b || !b.n) {
-      r.classList.add('muted');
-      r.textContent = scope === 'y' ? 'Kies een maand voor de cijfers. Nog eens kiezen opent die maand.' : 'Kies een dag voor de cijfers.';
-      return;
-    }
-    r.classList.remove('muted');
-    r.innerHTML = hasRates()
-      ? `<b>${b.name}</b> · ${eurSigned(b.net)} marge · ${F.eur(b.rev, { cents: true })} vergoeding · ${F.eur(b.cost, { cents: true })} kosten · ${F.num(b.kwh, 1)} kWh`
-      : `<b>${b.name}</b> · ${F.num(b.kwh, 1)} kWh · ${b.n === 1 ? '1 sessie' : b.n + ' sessies'}`;
-  }
-  function pick(i, refocus) {
-    const b = B[i]; if (!b || !b.n) return;
-    // Picking a month twice in the year view opens that month.
-    if (scope === 'y' && sel === i) {
-      scope = 'm'; $('#scope').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.s === 'm')));
-      go(b.key); return;
-    }
-    sel = i; hover = null; renderChart();
-    if (refocus) $(`#chart .col[data-i="${i}"]`)?.focus();
-  }
-  const chart = $('#chart');
-  chart.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const g = e.target.closest('.col'); if (g && B[+g.dataset.i]?.n) { hover = +g.dataset.i; renderReadout(); } });
-  chart.addEventListener('pointerleave', () => { hover = null; renderReadout(); });
-  chart.addEventListener('click', (e) => { const g = e.target.closest('.col'); if (g) pick(+g.dataset.i, false); });
-  chart.addEventListener('keydown', (e) => {
-    const g = e.target.closest('.col'); if (!g) return;
-    const i = +g.dataset.i;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i, true); }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const dir = e.key === 'ArrowRight' ? 1 : -1;
-      for (let j = i + dir; j >= 0 && j < B.length; j += dir) if (B[j].n) { pick(j, true); break; }
-    }
-  });
-  // Redraw only when the width changes: mobile browsers fire resize while scrolling (address bar).
-  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
-    const w = Math.round(chart.clientWidth); if (w === lastW || sync.state === 'loading') return; renderChart();
-  }); });
-
-  // ── Sessions: a short list, newest first ─────────────────
-  const shortDate = (d) => F.date(d, 'kort') + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
-  const fullDate = (d) => cap(F.date(d, 'dagDatum'));
-  function renderList(list) {
-    $('#cnt').textContent = list.length ? (list.length === 1 ? '1 sessie' : list.length + ' sessies') : '';
-    if (!list.length) {
-      $('#list').innerHTML = '';
-      $('#listEmpty').innerHTML = `<div class="empty">${I('calendar')}<b>Geen sessies in deze periode</b><p>Voeg een sessie toe die niet automatisch is gelogd.</p><button class="btn sm" data-act="add">${I('plus', 'sm')}Sessie toevoegen</button></div>`;
-      $('#more').hidden = true;
-      return;
-    }
-    $('#listEmpty').innerHTML = '';
-    const vis = showAll ? list : list.slice(0, PAGE5);
-    $('#list').innerHTML = vis.map((s) => `<li tabindex="0" role="button" data-id="${esc(s.id)}" aria-label="Details van ${fullDate(s.start)}">
-      <div class="main"><span class="d">${shortDate(s.start)}${SRC[s.src].html}${s.est ? '<span class="tag plan" title="Piek/dal-verdeling geschat, dus de kosten ook">Schatting</span>' : ''}</span><span class="sub">${esc(s.time)}${hasRates() ? ' · ' + F.num(s.kwh, 1) + ' kWh' : ''}</span></div>
-      <span class="amt ${hasRates() ? (s.net >= 0 ? 'pos' : 'neg') : 'muted'}">${hasRates() ? eurSigned(s.net) : F.num(s.kwh, 1) + ' kWh'}</span>
-    </li>`).join('');
-    const more = $('#more');
-    more.hidden = list.length <= PAGE5;
-    more.textContent = showAll ? 'Minder tonen' : 'Alle ' + list.length + ' sessies';
-  }
-  $('#more').addEventListener('click', () => { showAll = !showAll; renderList(listIn(...range())); });
-  $('#list').addEventListener('click', (e) => { const li = e.target.closest('li[data-id]'); if (li) openDetail(li.dataset.id, li); });
-  $('#list').addEventListener('keydown', (e) => { const li = e.target.closest('li[data-id]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(li.dataset.id, li); } });
-
-  // ── Session detail (also where you delete) ───────────────
-  function openDetail(id, from) {
-    const raw = sessions.find((x) => x.id === id); if (!raw) return;
-    const s = compute(raw);
-    $('#dTitle').textContent = fullDate(s.start);
-    const row = (k, v, cls = '') => `<div class="${cls}"><span>${k}</span><span>${v}</span></div>`;
-    $('#dBody').innerHTML = `<div class="dl">
-        ${row('Start', esc(s.time))}
-        ${s.duration > 0 ? row('Duur', dur(s.duration)) : row('Duur', '<span class="unknown">onbekend</span>')}
-        ${row('Geladen', F.num(s.kwh, 2) + ' kWh')}
-        ${row('<span class="row"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span>', F.num(s.dalKwh, 2) + ' kWh' + (s.est ? ' <span class="tag plan">Schatting</span>' : ''))}
-        ${row('<span class="row"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span>', F.num(s.peakKwh, 2) + ' kWh')}
-        ${hasRates() ? row('Vergoeding', F.eur(s.rev, { cents: true })) + row('Kosten', F.eur(-s.cost, { cents: true })) + row('Marge', `<span class="${s.net >= 0 ? 'pos' : 'neg'}">${eurSigned(s.net)}</span>`, 'total') : ''}
-      </div>
-      <p class="d-note">${esc(s.note || SRC[s.src].label)}</p>
-      <div class="d-actions"><button class="btn danger sm" data-del="${esc(s.id)}">${I('trash', 'sm')}Verwijderen</button></div>`;
-    openSheet('detailSheet', from);
-  }
-  $('#dBody').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { closeSheets(false); remove(b.dataset.del); } });
-  $('#listEmpty').addEventListener('click', (e) => { const b = e.target.closest('[data-act="add"]'); if (b) openSheet('addSheet', b); });
 
   // ── Delete with undo ─────────────────────────────────────
   let undoT;
@@ -1199,8 +1276,9 @@ Design.theme.init('charge');
   $('#themeBtn').addEventListener('click', () => Design.theme.toggle());
 
   function render() {
-    const list = listIn(...range());
-    renderNav(); renderAnswer(sum(list)); renderChart(); renderList(list);
+    chartW = Math.round($('#chart').clientWidth);
+    const list = listIn(...range()), stats = monthStats();
+    renderNav(); renderKpis(sum(list), stats); renderChart(stats); renderList(list);
   }
 
   Design.icons.mount();
