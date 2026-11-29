@@ -522,6 +522,15 @@ a.app-card:active { transform: scale(.985); }
 .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
 .chart-cap { margin-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .chart .neg-t { fill: var(--neg); }
+.chart .mo { cursor: pointer; outline: none; }
+.chart .mo .hl { fill: transparent; transition: fill var(--t-fast); }
+.chart .mo:focus-visible .hl { fill: var(--track); stroke: var(--accent); stroke-width: 2; }
+@media (hover: hover) { .chart .mo:hover .hl { fill: var(--track); } }
+.ctip { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; display: grid; grid-template-columns: auto auto; column-gap: var(--s-4); padding: 8px 12px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--fs-sm); line-height: 1.6; box-shadow: var(--shadow); opacity: 0; transition: opacity var(--t-fast); white-space: nowrap; }
+.ctip.on { opacity: 1; }
+.ctip b { grid-column: 1 / -1; font-weight: 500; }
+.ctip .v { text-align: right; }
+.ctip .k { opacity: .7; }
 
 
 .sessions { margin-top: var(--s-9); }
@@ -951,10 +960,12 @@ Design.theme.init('charge');
   const listIn = (a, b) => sessions.map(compute).filter(inRange(a, b)).sort((x, y) => y.start - x.start);
   const monthName = (d) => F.date(d, 'maand').split(' ')[0];
 
+  const isWholeMonth = () => rStart.getDate() === 1 && rEnd.getTime() === new Date(rStart.getFullYear(), rStart.getMonth() + 1, 0).getTime();
   function heroLabel() {
     if (preset === 'month' || preset === 'lastmonth') return 'Marge · ' + F.date(rStart, 'maand');
     if (preset === 'year') return 'Marge · ' + rStart.getFullYear() + ' tot nu';
     if (preset === 'all') return 'Marge · sinds ' + F.date(rStart, 'maand');
+    if (isWholeMonth()) return 'Marge · ' + F.date(rStart, 'maand');
     return 'Marge · ' + F.date(rStart, 'kort') + ' – ' + F.date(rEnd, 'kort');
   }
   // A fair reference: never compare a running month with a finished one as if they were alike.
@@ -1058,11 +1069,13 @@ Design.theme.init('charge');
   // Bar height is the reimbursement; orange is what charging cost, green on top is the margin.
   function renderChart() {
     const el = $('#bars');
-    const W = Math.max(300, Math.round(el.clientWidth || 600)), H = 260, pt = 26, pb = 24;
+    const W = Math.max(300, Math.round(el.clientWidth || 600)), H = 260, pt = 26, pb = 24; lastW = Math.round(el.clientWidth);
     const now = new Date();
-    const endM = monthStart(rEnd < now ? rEnd : now);
+    // Keep the window anchored on the current month so picking a month does not shift the bars.
     const first = monthStart(firstSession());
     const maxN = W < 520 ? 6 : 12;
+    let endM = monthStart(now);
+    if (rEnd < new Date(endM.getFullYear(), endM.getMonth() - (maxN - 1), 1)) endM = monthStart(rEnd);
     let startM = preset === 'all' ? first : new Date(endM.getFullYear(), endM.getMonth() - (maxN - 1), 1);
     if (startM < first) startM = first;
     if (preset === 'all' && (endM.getFullYear() - startM.getFullYear()) * 12 + endM.getMonth() - startM.getMonth() >= maxN) startM = new Date(endM.getFullYear(), endM.getMonth() - (maxN - 1), 1);
@@ -1090,11 +1103,13 @@ Design.theme.init('charge');
     const base = H - pb;
     const multiYear = months[0].m.getFullYear() !== months[n - 1].m.getFullYear();
     const sel = (x) => { const e = new Date(x.m.getFullYear(), x.m.getMonth() + 1, 0); return e >= rStart && x.m <= rEnd; };
+    chartState = { months: [], euro, W };
     const svg = months.map((x, i) => {
       const cx = gw * i + gw / 2, on = sel(x), op = on ? 1 : .5, x0 = cx - bw / 2;
       const lab = F.date(x.m, multiYear && x.m.getMonth() === 0 ? 'maandKort' : 'kort').split(' ').slice(multiYear && x.m.getMonth() === 0 ? 0 : 1).join(' ');
       let bars = '', label = '', tip;
-      if (!x.n) { tip = F.date(x.m, 'maand') + ': geen sessies'; }
+      const name = F.date(x.m, 'maand');
+      if (!x.n) { tip = name + ': geen sessies'; }
       else if (euro) {
         const yc = y(Math.min(x.cost, x.rev)), yr = y(x.rev);
         bars = `<rect x="${x0}" y="${yc}" width="${bw}" height="${base - yc}" rx="2" fill="var(--c-kosten)"/>`;
@@ -1107,15 +1122,68 @@ Design.theme.init('charge');
         bars = `<rect x="${x0}" y="${yk}" width="${bw}" height="${base - yk}" rx="2" fill="var(--d-neutral)"/>`;
         tip = `${F.date(x.m, 'maand')}: ${F.num(x.kwh, 1)} kWh`;
       }
-      return `<g><title>${tip}</title><rect x="${gw * i}" y="0" width="${gw}" height="${H}" fill="transparent"/>
+      chartState.months[i] = { x, cx, top: euro ? y(top(x)) : y(x.kwh), tip };
+      return `<g class="mo" data-i="${i}" tabindex="0" role="button" aria-label="${tip}. Bekijk deze maand.">
+        <rect class="hl" x="${gw * i + 2}" y="${pt - 22}" width="${gw - 4}" height="${base - pt + 22}" rx="8"/>
         <g opacity="${op}">${bars}</g>${label}
         <text class="${on ? 'ann-v' : 'ax'}" x="${cx}" y="${H - 6}" text-anchor="middle">${lab}</text></g>`;
     }).join('');
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${euro ? 'Vergoeding per maand, verdeeld in kosten en marge' : 'Geladen kWh per maand'}">
       <line class="grid" x1="0" x2="${W}" y1="${base}" y2="${base}"/>${svg}</svg>
-      ${euro ? `<p class="chart-cap">Hoogte is de vergoeding: <span class="sw" style="--c: var(--c-kosten)"></span>kosten <span class="sw" style="--c: var(--c-vergoeding)"></span>marge</p>` : ''}`;
+      <div class="ctip" id="ctip" aria-hidden="true"></div>
+      ${euro ? '<p class="chart-cap">Hoogte is de vergoeding: <span class="sw" style="--c: var(--c-kosten)"></span>kosten <span class="sw" style="--c: var(--c-vergoeding)"></span>marge</p>' : ''}
+      <p class="chart-cap">Klik op een maand om die te bekijken.</p>`;
   }
-  let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => sync.state !== 'loading' && renderChart()); });
+
+  // ── Chart interaction: hover/focus shows the month, click/Enter makes it the period ──
+  let chartState = { months: [] };
+  function showTip(i) {
+    const t = $('#ctip'), m = chartState.months[i]; if (!t || !m) return;
+    const x = m.x;
+    t.innerHTML = `<b>${F.date(x.m, 'maand')}</b>` + (!x.n ? '<span class="k">Geen sessies</span><span></span>'
+      : chartState.euro
+        ? `<span class="k">Vergoeding</span><span class="v">${F.eur(x.rev, { cents: true })}</span><span class="k">Kosten</span><span class="v">${F.eur(-x.cost, { cents: true })}</span><span class="k">Marge</span><span class="v">${eurSigned(x.net)}</span><span class="k">Geladen</span><span class="v">${F.num(x.kwh, 1)} kWh</span>`
+        : `<span class="k">Geladen</span><span class="v">${F.num(x.kwh, 1)} kWh</span>`);
+    const w = t.offsetWidth, h = t.offsetHeight;
+    const left = Math.max(0, Math.min(chartState.W - w, m.cx - w / 2));
+    const top = Math.max(-8, m.top - h - 28);
+    t.style.transform = `translate(${left}px, ${top}px)`;
+    t.classList.add('on');
+  }
+  const hideTip = () => $('#ctip')?.classList.remove('on');
+  function selectMonth(i, refocus) {
+    const m = chartState.months[i]; if (!m) return;
+    const d = m.x.m, now = new Date();
+    const cur = monthStart(now), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    if (d.getTime() === cur.getTime()) setPreset('month');
+    else if (d.getTime() === prev.getTime()) setPreset('lastmonth');
+    else {
+      preset = null; rStart = d; rEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0); showAll = false;
+      $('#rangeStart').value = toISO(rStart); $('#rangeEnd').value = toISO(rEnd);
+      $('#period').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      render();
+    }
+    if (refocus) $(`#bars .mo[data-i="${i}"]`)?.focus();
+  }
+  const bars = $('#bars');
+  bars.addEventListener('pointerover', (e) => { const g = e.target.closest('.mo'); if (g) showTip(+g.dataset.i); });
+  bars.addEventListener('pointerleave', hideTip);
+  bars.addEventListener('focusin', (e) => { const g = e.target.closest('.mo'); if (g) showTip(+g.dataset.i); });
+  bars.addEventListener('focusout', hideTip);
+  bars.addEventListener('click', (e) => { const g = e.target.closest('.mo'); if (g) selectMonth(+g.dataset.i, false); });
+  bars.addEventListener('keydown', (e) => {
+    const g = e.target.closest('.mo'); if (!g) return;
+    const i = +g.dataset.i;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMonth(i, true); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      $(`#bars .mo[data-i="${Math.max(0, Math.min(chartState.months.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))}"]`)?.focus();
+    }
+  });
+  // Redraw only when the width changes: mobile browsers fire resize while scrolling (address bar).
+  let rz, lastW = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
+    const w = Math.round($('#bars').clientWidth); if (w === lastW || sync.state === 'loading') return; lastW = w; renderChart();
+  }); });
 
   // ── Sessions table ───────────────────────────────────────
   function renderTable(list) {
