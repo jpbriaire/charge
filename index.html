@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Charge</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3Erect%7Bfill:%230e7c86%7Dg%7Bcolor:%23ffffff%7D%40media (prefers-color-scheme:dark)%7Brect%7Bfill:%233fc9c0%7Dg%7Bcolor:%2304201f%7D%7D%3C/style%3E%3Crect width='32' height='32' rx='8'/%3E%3Cg transform='translate(5 5) scale(.9167)' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 13.5h6L10 21l8-10.5h-6z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -205,6 +206,10 @@ img { max-width: 100%; }
 
 /* ── Tekst ─────────────────────────────────────────────── */
 .brand { font-size: var(--fs-base); font-weight: 600; letter-spacing: var(--tr-caps); text-transform: uppercase; }
+/* Design 2.5: app mark */
+.brand { display: inline-flex; align-items: center; gap: var(--s-3); }
+.brand > .tile { width: 28px; height: 28px; border-radius: 8px; background: var(--c, var(--accent)); color: var(--c-ink, var(--accent-ink)); }
+.brand > .tile .ico { width: 16px; height: 16px; stroke-width: 1.8; }
 .display { font-family: var(--font-display); font-size: var(--fs-4xl); font-weight: 500; line-height: 1.04; letter-spacing: var(--tr-display); text-wrap: balance; }
 .title { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 500; line-height: 1.2; letter-spacing: var(--tr-title); }
 .label { font-size: var(--fs-md); font-weight: 500; color: var(--ink-2); }
@@ -762,6 +767,7 @@ a.app-card:active { transform: scale(.985); }
     sparkle: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M19 16v4M17 18h4"/>',
     more: dotC(5.5, 12) + dotC(12, 12) + dotC(18.5, 12),
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    bolt: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
   };
   /* ── Mini-grafiek ────────────────────────────────────────
      Design.spark([12, 18, null, 25], { on: 3 }) geeft een <svg class="spark"> met een staaf
@@ -794,7 +800,7 @@ Design.theme.init('charge');
 <body>
 <div class="page">
   <header class="app-header">
-    <span class="brand">Charge</span>
+    <span class="brand"><span class="tile"><i data-icon="bolt"></i></span>Charge</span>
     <div class="right">
       <span class="status" id="status"><span class="dot"></span>Laden…</span>
       <button class="icon-btn" id="ratesHdr" aria-label="Tarieven" title="Tarieven"><i data-icon="sliders"></i></button>
