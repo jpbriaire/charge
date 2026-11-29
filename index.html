@@ -492,7 +492,7 @@ a.app-card:active { transform: scale(.985); }
 
 /* ── Charge ───────────────────────────────────────────── */
 /* Series bound once to Design data colours (see register in richtlijnen §14) */
-:root { --c-kosten: var(--d-orange); --c-vergoeding: var(--d-green); --c-piek: var(--d-violet); --c-dal: var(--d-blue); }
+:root { --c-kosten: color-mix(in srgb, var(--ink) 24%, var(--bg)); --c-vergoeding: var(--d-green); --c-piek: var(--d-violet); --c-dal: var(--d-blue); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .notices { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); }
@@ -502,7 +502,7 @@ a.app-card:active { transform: scale(.985); }
 .mstatus { display: none; margin: -8px 0 var(--s-4); }
 
 .l1 { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s-9); align-items: start; padding-top: var(--s-5); }
-.period { margin-top: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
 .linkish { color: var(--accent); font-size: var(--fs-sm); font-weight: 500; }
 .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 .range { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); max-width: 380px; }
@@ -515,27 +515,29 @@ a.app-card:active { transform: scale(.985); }
 .breakdown div:last-child { border: 0; }
 .breakdown span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
 .breakdown b { font-weight: 500; }
-.story { margin-top: var(--s-5); font-size: var(--fs-xl); line-height: 1.45; color: var(--ink-2); max-width: 34ch; text-wrap: pretty; }
+.story { margin-top: var(--s-4); font-size: var(--fs-base); line-height: 1.5; color: var(--ink-2); max-width: 40ch; text-wrap: pretty; }
+.story:empty { display: none; }
 .story b { color: var(--ink); font-weight: 500; }
 .nw { white-space: nowrap; }
 .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
 .chart-cap { margin-top: 6px; font-size: var(--fs-sm); color: var(--ink-3); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .chart .neg-t { fill: var(--neg); }
 
-.split { margin-top: var(--s-9); }
-.split-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-6); margin-top: var(--s-5); }
-.stat .k { display: inline-flex; align-items: center; gap: 8px; }
-.rates-list { font-size: var(--fs-base); line-height: 1.8; }
-.rates-list b { font-weight: 500; }
 
 .sessions { margin-top: var(--s-9); }
+.table tbody tr { cursor: pointer; }
+.table tbody tr:hover td { background: var(--surface-2); }
+.rowbtn { text-align: left; color: inherit; font: inherit; }
+.rowbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.when .t { display: block; color: var(--ink-3); font-size: var(--fs-xs); }
+.when .tag { margin-left: 6px; height: 18px; font-size: var(--fs-xs); padding: 0 7px; }
+.dl { display: grid; gap: 0; }
+.dl div { display: flex; justify-content: space-between; gap: var(--s-4); padding: 10px 0; border-bottom: 1px solid var(--hair); font-size: var(--fs-base); }
+.dl div > span:first-child { color: var(--ink-2); }
+.dl .total { border: 0; font-weight: 500; }
+.d-note { margin-top: var(--s-5); font-size: var(--fs-sm); color: var(--ink-3); }
+.d-actions { margin-top: var(--s-6); }
 .table td { vertical-align: middle; }
-.table .when small { display: block; color: var(--ink-3); font-size: var(--fs-xs); }
-.pd { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.pd .bar { width: 64px; height: 6px; }
-.pd .hatch { opacity: .7; }
-.pd small { font-size: var(--fs-sm); color: var(--ink-3); }
-.table .act-col { width: 1%; text-align: right; }
 .more { margin-top: var(--s-4); }
 .foot { margin-top: var(--s-8); max-width: var(--w-text); }
 
@@ -549,8 +551,6 @@ a.app-card:active { transform: scale(.985); }
 
 @media (max-width: 900px) {
   .l1 { grid-template-columns: 1fr; gap: var(--s-8); }
-  .split-cols { grid-template-columns: 1fr 1fr; gap: var(--s-5); }
-  .split-cols .rates { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .app-header .status { display: none; }
@@ -560,8 +560,6 @@ a.app-card:active { transform: scale(.985); }
   .seg button { flex: 1; padding: 0 6px; white-space: nowrap; }
   .answer { margin-top: var(--s-6); }
   .num-hero { font-size: 60px; }
-  .pd .bar { width: 44px; }
-  .pd small { display: none; }
 }
 </style>
 <script>
@@ -735,7 +733,7 @@ Design.theme.init('charge');
     <span class="brand">Charge</span>
     <div class="right">
       <span class="status" id="status"><span class="dot"></span>Laden…</span>
-      <button class="icon-btn" id="reload" aria-label="Verversen" title="Verversen"><i data-icon="refresh"></i></button>
+      <button class="icon-btn" id="ratesHdr" aria-label="Tarieven" title="Tarieven"><i data-icon="sliders"></i></button>
       <button class="btn sm primary" id="add"><i data-icon="plus" class="sm"></i>Sessie</button>
       <button class="icon-btn" id="themeBtn" aria-label="Wissel licht en donker"><i data-icon="contrast"></i></button>
     </div>
@@ -746,10 +744,12 @@ Design.theme.init('charge');
 
   <section class="l1">
     <div>
-      <div class="seg" id="period" role="group" aria-label="Periode">
-        <button aria-pressed="true" data-p="month">Deze maand</button><button aria-pressed="false" data-p="lastmonth">Vorige</button><button aria-pressed="false" data-p="year">Dit jaar</button><button aria-pressed="false" data-p="all">Alles</button>
+      <div class="period">
+        <div class="seg" id="period" role="group" aria-label="Periode">
+          <button aria-pressed="true" data-p="month">Deze maand</button><button aria-pressed="false" data-p="lastmonth">Vorige</button><button aria-pressed="false" data-p="year">Dit jaar</button><button aria-pressed="false" data-p="all">Alles</button>
+        </div>
+        <button class="linkish" id="rangeToggle" aria-expanded="false" aria-controls="range">Andere periode</button>
       </div>
-      <div class="period small muted"><span id="rangeText"></span><button class="linkish" id="rangeToggle" aria-expanded="false" aria-controls="range">Andere periode</button></div>
       <div class="range" id="range" hidden>
         <input class="input" type="date" id="rangeStart" aria-label="Periode vanaf">
         <span>t/m</span>
@@ -769,18 +769,8 @@ Design.theme.init('charge');
       </div>
     </div>
     <div>
-      <div class="chart-head"><span class="label">Geladen per maand</span><span class="small muted" id="chartAside"></span></div>
+      <div class="chart-head"><span class="label" id="chartLbl">Marge per maand</span><span class="small muted" id="chartAside"></span></div>
       <div class="chart" id="bars"><div class="skel" style="height: 240px; border-radius: var(--r-lg)"></div></div>
-    </div>
-  </section>
-
-  <section class="split">
-    <div class="sh"><h2>Piek en dal</h2><span class="aside" id="kwh"></span></div>
-    <div class="bar" id="pd"></div>
-    <div class="split-cols">
-      <div class="stat"><span class="k"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span><span class="v" id="dal">–</span><span class="d">Doordeweeks 's nachts en het hele weekend (vr 23:00 – ma 07:00)</span></div>
-      <div class="stat"><span class="k"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span><span class="v" id="piek">–</span><span class="d">Ma–do 07:00–21:00, vr 07:00–23:00</span></div>
-      <div class="stat rates"><span class="k">Tarieven per kWh</span><div class="rates-list" id="rates"></div><button class="btn quiet sm" id="ratesBtn" style="justify-self: start; margin-top: 4px">Tarieven wijzigen</button></div>
     </div>
   </section>
 
@@ -788,11 +778,11 @@ Design.theme.init('charge');
     <div class="sh"><h2>Laadsessies</h2><span class="aside" id="sessAside">nieuwste eerst</span></div>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th aria-sort="descending">Datum</th><th class="hide-sm">Start</th><th>Piek / dal</th><th class="num">kWh</th><th class="num">Netto</th><th class="hide-sm">Bron</th><th class="act-col"><span class="sr">Acties</span></th></tr></thead>
+        <thead><tr><th aria-sort="descending">Datum</th><th class="num">kWh</th><th class="num hide-sm">Vergoeding</th><th class="num hide-sm">Kosten</th><th class="num">Marge</th></tr></thead>
         <tbody id="rows">
-          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 70%"></div></td></tr>
-          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 60%"></div></td></tr>
-          <tr><td colspan="7"><div class="skel" style="height: 14px; width: 65%"></div></td></tr>
+          <tr><td colspan="5"><div class="skel" style="height: 14px; width: 70%"></div></td></tr>
+          <tr><td colspan="5"><div class="skel" style="height: 14px; width: 60%"></div></td></tr>
+          <tr><td colspan="5"><div class="skel" style="height: 14px; width: 65%"></div></td></tr>
         </tbody>
       </table>
     </div>
@@ -804,6 +794,11 @@ Design.theme.init('charge');
 </div>
 
 <div class="scrim" id="scrim"></div>
+
+<aside class="sheet" id="detailSheet" aria-label="Laadsessie" aria-hidden="true">
+  <header><span class="title" id="dTitle">Laadsessie</span><button class="icon-btn" data-close aria-label="Sluiten"><i data-icon="x"></i></button></header>
+  <div id="dBody"></div>
+</aside>
 
 <aside class="sheet" id="addSheet" aria-label="Sessie toevoegen" aria-hidden="true">
   <header><span class="title">Sessie toevoegen</span><button class="icon-btn" data-close aria-label="Sluiten"><i data-icon="x"></i></button></header>
@@ -892,9 +887,9 @@ Design.theme.init('charge');
   }
   const isEstimate = (s) => { const n = (s.note || '').toLowerCase(); return n.includes('schatting') && !n.includes('niet geschat'); };
   const SRC = {
-    auto: { html: '<span class="small muted">Automatisch</span>' },
-    manual: { html: '<span class="tag outline">Handmatig</span>' },
-    recon: { html: '<span class="tag outline">Herleid</span>' },
+    auto: { html: '', label: 'Automatisch gelogd' },
+    manual: { html: '<span class="tag outline">Handmatig</span>', label: 'Handmatig toegevoegd' },
+    recon: { html: '<span class="tag outline">Herleid</span>', label: 'Herleid uit Home Assistant (exact)' },
   };
 
   function compute(s) {
@@ -957,15 +952,10 @@ Design.theme.init('charge');
   const monthName = (d) => F.date(d, 'maand').split(' ')[0];
 
   function heroLabel() {
-    if (preset === 'month' || preset === 'lastmonth') return 'Netto · ' + F.date(rStart, 'maand');
-    if (preset === 'year') return 'Netto · ' + rStart.getFullYear() + ' tot nu';
-    if (preset === 'all') return 'Netto · sinds ' + F.date(rStart, 'maand');
-    return 'Netto · ' + F.date(rStart, 'kort') + ' – ' + F.date(rEnd, 'kort');
-  }
-  function rangeText() {
-    const now = new Date(), end = rEnd > now && preset !== null ? now : rEnd;
-    const sameYear = rStart.getFullYear() === end.getFullYear();
-    return F.date(rStart, 'kort') + (sameYear ? '' : ' ' + rStart.getFullYear()) + ' – ' + F.date(end, 'kort') + ' ' + end.getFullYear();
+    if (preset === 'month' || preset === 'lastmonth') return 'Marge · ' + F.date(rStart, 'maand');
+    if (preset === 'year') return 'Marge · ' + rStart.getFullYear() + ' tot nu';
+    if (preset === 'all') return 'Marge · sinds ' + F.date(rStart, 'maand');
+    return 'Marge · ' + F.date(rStart, 'kort') + ' – ' + F.date(rEnd, 'kort');
   }
   // A fair reference: never compare a running month with a finished one as if they were alike.
   function refLine() {
@@ -1033,7 +1023,7 @@ Design.theme.init('charge');
       n.push(`<div class="notice warn">${I('clock')}<div><p><b>Sinds ${F.date(at, 'kort')} is er geen nieuwe sessie gelogd.</b> Heb je niet geladen, dan klopt dat.</p><p>Wel geladen? Kijk in de GitHub-repo bij Actions of de workflow "Project Charge — sync laadsessies" nog draait.</p></div></div>`);
     }
     if (sync.state !== 'loading' && !hasRates()) {
-      n.push(`<div class="notice accent">${I('sliders')}<div><p><b>Vul je tarieven in</b> om kosten, vergoeding en netto te zien.</p></div><button class="btn sm primary act" data-act="rates">Tarieven invullen</button></div>`);
+      n.push(`<div class="notice accent">${I('sliders')}<div><p><b>Vul je tarieven in</b> om vergoeding, kosten en je marge te zien.</p></div><button class="btn sm primary act" data-act="rates">Tarieven invullen</button></div>`);
     }
     $('#notices').innerHTML = n.join('');
   }
@@ -1046,8 +1036,7 @@ Design.theme.init('charge');
   // ── Answer (left column) ─────────────────────────────────
   function renderAnswer(list, x) {
     // Without tariffs there is no net amount yet; answer with what is known (kWh) instead of an empty dash.
-    $('#lbl').textContent = hasRates() ? heroLabel() : heroLabel().replace('Netto', 'Geladen');
-    $('#rangeText').textContent = rangeText();
+    $('#lbl').textContent = hasRates() ? heroLabel() : heroLabel().replace('Marge', 'Geladen');
     if (!hasRates()) {
       $('#hero').innerHTML = `${F.num(x.kwh, 1)}<span class="cur" style="vertical-align: 0; margin-left: .15em">kWh</span>`;
     } else if (x.n) {
@@ -1057,31 +1046,16 @@ Design.theme.init('charge');
     }
     $('#ref').innerHTML = x.n ? refLine() : '';
     const sess = x.n === 1 ? '1 sessie' : x.n + ' sessies';
+    const dal = x.kwh ? ' · ' + F.pct(x.dalKwh / x.kwh, { ratio: true }) + ' in het dal' : '';
     $('#bd').innerHTML = `
       <div><span><span class="sw" style="--c: var(--c-vergoeding)"></span>Vergoeding</span><b>${hasRates() && x.n ? F.eur(x.rev, { cents: true }) : '–'}</b></div>
       <div><span><span class="sw" style="--c: var(--c-kosten)"></span>Kosten</span><b>${hasRates() && x.n ? F.eur(-x.cost, { cents: true }) : '–'}</b></div>
-      <div><span>Geladen</span><span>${F.num(x.kwh, 1)} kWh · ${sess}</span></div>`;
-
-    let story = '';
-    if (!x.n) story = 'Nog geen laadsessies in deze periode.';
-    else {
-      const dalShare = x.kwh ? x.dalKwh / x.kwh : 0;
-      if (x.peakKwh < 0.05) story = 'Je laadde <b>alles in het dal</b>.';
-      else {
-        story = `Je laadde <b>${F.pct(dalShare, { ratio: true })} in het dal</b>.`;
-        // What charging every peak kWh off-peak would have saved: the one lever you control.
-        const missed = x.peakKwh * (cfg.peak - cfg.offpeak);
-        if (hasRates() && missed >= 0.01) story += ` Had je alles in het dal geladen, dan hield je <b class="nw">${F.eur(missed, { cents: true })}</b> meer over.`;
-      }
-      if (hasRates() && x.kwh) story += ` Elke kWh leverde gemiddeld <span class="nw">${eurSigned(x.net / x.kwh)}</span> op.`;
-      if (x.est) story += ` <span class="small muted">${x.est === 1 ? 'Eén sessie heeft' : x.est + ' sessies hebben'} een geschatte piek/dal-verdeling.</span>`;
-    }
-    $('#story').innerHTML = story;
+      <div class="small muted"><span>${F.num(x.kwh, 1)} kWh geladen in ${sess}${dal}</span></div>`;
+    $('#story').textContent = x.n ? '' : 'Nog geen laadsessies in deze periode.';
   }
 
-  // ── Chart: kWh per month, split dal/piek, net on top ─────
-  // Reimbursement is a flat rate per kWh, so cost-vs-reimbursement bars mostly repeat the kWh.
-  // The split shows the behaviour that moves the result; the label shows the result itself.
+  // ── Chart: per month the reimbursement, split into costs and what you keep ──
+  // Bar height is the reimbursement; orange is what charging cost, green on top is the margin.
   function renderChart() {
     const el = $('#bars');
     const W = Math.max(300, Math.round(el.clientWidth || 600)), H = 260, pt = 26, pb = 24;
@@ -1101,56 +1075,50 @@ Design.theme.init('charge');
     }
     if (!sessions.length || !months.some((x) => x.n)) {
       el.innerHTML = sessions.length
-        ? `<div class="empty">${I('bars')}<b>Geen sessies in deze periode</b><p>Kies een andere periode om te zien hoeveel je per maand laadde.</p></div>`
-        : `<div class="empty">${I('bars')}<b>Nog geen laadsessies</b><p>Zodra de sync een sessie heeft gelogd, zie je hier per maand hoeveel je laadde.</p></div>`;
+        ? `<div class="empty">${I('bars')}<b>Geen sessies in deze periode</b><p>Kies een andere periode.</p></div>`
+        : `<div class="empty">${I('bars')}<b>Nog geen laadsessies</b><p>Zodra de sync een sessie heeft gelogd, zie je hier per maand je vergoeding, kosten en marge.</p></div>`;
       $('#chartAside').textContent = '';
       return;
     }
-    $('#chartAside').textContent = 'in kWh';
-    const n = months.length, gw = W / n, bw = Math.min(28, gw * .5);
-    const max = Math.max(...months.map((x) => x.kwh)) * 1.08 || 1;
+    const euro = hasRates();
+    $('#chartLbl').textContent = euro ? 'Marge per maand' : 'Geladen per maand';
+    $('#chartAside').textContent = euro ? '' : 'in kWh';
+    const n = months.length, gw = W / n, bw = Math.min(30, gw * .5);
+    const top = (x) => euro ? Math.max(x.rev, x.cost) : x.kwh;
+    const max = Math.max(...months.map(top)) * 1.08 || 1;
     const y = (v) => pt + (1 - v / max) * (H - pt - pb);
+    const base = H - pb;
     const multiYear = months[0].m.getFullYear() !== months[n - 1].m.getFullYear();
-    const sel = (x) => {
-      const e = new Date(x.m.getFullYear(), x.m.getMonth() + 1, 0);
-      return e >= rStart && x.m <= rEnd;
-    };
+    const sel = (x) => { const e = new Date(x.m.getFullYear(), x.m.getMonth() + 1, 0); return e >= rStart && x.m <= rEnd; };
     const svg = months.map((x, i) => {
-      const cx = gw * i + gw / 2, on = sel(x), op = on ? 1 : .35;
-      const yd = y(x.dalKwh), yt = y(x.kwh);
+      const cx = gw * i + gw / 2, on = sel(x), op = on ? 1 : .5, x0 = cx - bw / 2;
       const lab = F.date(x.m, multiYear && x.m.getMonth() === 0 ? 'maandKort' : 'kort').split(' ').slice(multiYear && x.m.getMonth() === 0 ? 0 : 1).join(' ');
-      const net = hasRates() && x.n ? `<text class="${on ? 'ann-v' : 'ann'}${x.net < 0 ? ' neg-t' : ''}" x="${cx}" y="${yt - 8}" text-anchor="middle">${F.eurCompact(x.net, { plus: true })}</text>` : '';
-      const tip = `${F.date(x.m, 'maand')}: ${F.num(x.kwh, 1)} kWh, ${x.kwh ? F.pct(x.dalKwh / x.kwh, { ratio: true }) : '–'} in het dal${hasRates() && x.n ? ', netto ' + eurSigned(x.net) : ''}`;
-      return `<g><title>${tip}</title>
-        <rect x="${gw * i}" y="0" width="${gw}" height="${H}" fill="transparent"/>
-        <g opacity="${op}">${x.kwh ? `<rect x="${cx - bw / 2}" y="${yd}" width="${bw}" height="${H - pb - yd}" rx="2" fill="var(--c-dal)"/>` : ''}
-        ${x.peakKwh > 0.05 ? `<rect x="${cx - bw / 2}" y="${yt}" width="${bw}" height="${Math.max(1, yd - yt - 2)}" rx="2" fill="var(--c-piek)"/>` : ''}</g>
-        ${net}
-        <text class="${on ? 'ann-v' : 'ax'}" x="${cx}" y="${H - 6}" text-anchor="middle">${lab}</text>
-      </g>`;
+      let bars = '', label = '', tip;
+      if (!x.n) { tip = F.date(x.m, 'maand') + ': geen sessies'; }
+      else if (euro) {
+        const yc = y(Math.min(x.cost, x.rev)), yr = y(x.rev);
+        bars = `<rect x="${x0}" y="${yc}" width="${bw}" height="${base - yc}" rx="2" fill="var(--c-kosten)"/>`;
+        if (x.net > 0) bars += `<rect x="${x0}" y="${yr}" width="${bw}" height="${Math.max(1, yc - yr - 2)}" rx="2" fill="var(--c-vergoeding)"/>`;
+        else { const yk = y(x.cost); bars += `<rect x="${x0}" y="${yk}" width="${bw}" height="${yc - yk}" rx="2" fill="var(--neg)"/>`; }
+        label = `<text class="${on ? 'ann-v' : 'ann'}${x.net < 0 ? ' neg-t' : ''}" x="${cx}" y="${y(top(x)) - 8}" text-anchor="middle">${F.eurCompact(x.net, { plus: true })}</text>`;
+        tip = `${F.date(x.m, 'maand')}: vergoeding ${F.eur(x.rev, { cents: true })}, kosten ${F.eur(x.cost, { cents: true })}, marge ${eurSigned(x.net)}`;
+      } else {
+        const yk = y(x.kwh);
+        bars = `<rect x="${x0}" y="${yk}" width="${bw}" height="${base - yk}" rx="2" fill="var(--d-neutral)"/>`;
+        tip = `${F.date(x.m, 'maand')}: ${F.num(x.kwh, 1)} kWh`;
+      }
+      return `<g><title>${tip}</title><rect x="${gw * i}" y="0" width="${gw}" height="${H}" fill="transparent"/>
+        <g opacity="${op}">${bars}</g>${label}
+        <text class="${on ? 'ann-v' : 'ax'}" x="${cx}" y="${H - 6}" text-anchor="middle">${lab}</text></g>`;
     }).join('');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Geladen kWh per maand, verdeeld over dal en piek, met netto erboven">
-      <line class="grid" x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}"/>${svg}</svg>
-      <p class="chart-cap"><span class="sw" style="--c: var(--c-dal)"></span>dal <span class="sw" style="--c: var(--c-piek)"></span>piek${hasRates() ? ', netto erboven' : ''}</p>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${euro ? 'Vergoeding per maand, verdeeld in kosten en marge' : 'Geladen kWh per maand'}">
+      <line class="grid" x1="0" x2="${W}" y1="${base}" y2="${base}"/>${svg}</svg>
+      ${euro ? `<p class="chart-cap">Hoogte is de vergoeding: <span class="sw" style="--c: var(--c-kosten)"></span>kosten <span class="sw" style="--c: var(--c-vergoeding)"></span>marge</p>` : ''}`;
   }
   let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => sync.state !== 'loading' && renderChart()); });
 
-  // ── Peak / off-peak block ────────────────────────────────
-  function renderSplit(x) {
-    $('#kwh').textContent = F.num(x.kwh, 1) + ' kWh';
-    const d = x.kwh ? x.dalKwh / x.kwh : null;
-    $('#pd').innerHTML = x.kwh ? `<span style="--c: var(--c-dal); flex: ${x.dalKwh}"></span><span style="--c: var(--c-piek); flex: ${x.peakKwh}"></span>` : '';
-    $('#dal').innerHTML = d == null ? '–' : `${F.pct(d, { ratio: true })} <span class="small muted" style="letter-spacing:0">${F.num(x.dalKwh, 1)} kWh</span>`;
-    $('#piek').innerHTML = d == null ? '–' : `${F.pct(1 - d, { ratio: true })} <span class="small muted" style="letter-spacing:0">${F.num(x.peakKwh, 1)} kWh</span>`;
-    $('#rates').innerHTML = hasRates()
-      ? `Piek <b>${rate(cfg.peak)}</b> · Dal <b>${rate(cfg.offpeak)}</b><br>Vergoeding <b>${rate(cfg.lease)}</b>`
-      : '<span class="unknown">Nog niet ingevuld</span>';
-    $('#ratesBtn').textContent = hasRates() ? 'Tarieven wijzigen' : 'Tarieven invullen';
-  }
-
   // ── Sessions table ───────────────────────────────────────
   function renderTable(list) {
-    const thisYear = new Date().getFullYear();
     $('#sessAside').textContent = list.length ? (list.length === 1 ? '1 sessie' : list.length + ' sessies') + ' · nieuwste eerst' : '';
     if (!list.length) {
       $('#rows').innerHTML = '';
@@ -1161,22 +1129,14 @@ Design.theme.init('charge');
     $('#sessEmpty').innerHTML = '';
     const vis = showAll ? list : list.slice(0, PAGE);
     $('#rows').innerHTML = vis.map((s) => {
-      const share = s.kwh ? s.peakKwh / s.kwh : 0;
-      const pdc = s.est
-        ? `<span class="pd" title="Geschatte verdeling"><span class="bar"><span class="hatch" style="--c: var(--c-dal); flex: ${1 - share}"></span><span class="hatch" style="--c: var(--c-piek); flex: ${share}"></span></span><span class="tag plan">Schatting</span></span>`
-        : share < 0.005 ? `<span class="pd"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span>`
-        : share > 0.995 ? `<span class="pd"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span>`
-        : `<span class="pd"><span class="bar"><span style="--c: var(--c-dal); flex: ${1 - share}"></span><span style="--c: var(--c-piek); flex: ${share}"></span></span><small>${F.pct(share, { ratio: true })} piek</small></span>`;
-      const y = s.start.getFullYear();
-      const net = hasRates() ? `<td class="num ${s.net >= 0 ? 'pos' : 'neg'}" title="Vergoeding ${F.eur(s.rev, { cents: true })}, kosten ${F.eur(s.cost, { cents: true })}">${eurSigned(s.net)}</td>` : '<td class="num muted">–</td>';
-      return `<tr title="${esc(s.note)}">
-        <td>${F.date(s.start, 'kort')}${y !== thisYear ? ' ' + y : ''}</td>
-        <td class="hide-sm when">${esc(s.time)}${s.duration > 0 ? `<small>${dur(s.duration)}</small>` : ''}</td>
-        <td>${pdc}</td>
+      const eur = (v) => hasRates() ? F.eur(v, { cents: true }) : '–';
+      const net = hasRates() ? `<td class="num ${s.net >= 0 ? 'pos' : 'neg'}">${eurSigned(s.net)}</td>` : '<td class="num muted">–</td>';
+      return `<tr data-id="${esc(s.id)}">
+        <td class="when"><button class="rowbtn" aria-label="Details van ${fullDate(s.start)}">${shortDate(s.start)}</button>${SRC[s.src].html}${s.est ? '<span class="tag plan" title="Piek/dal-verdeling geschat, dus de kosten ook">Schatting</span>' : ''}<span class="t">${esc(s.time)}</span></td>
         <td class="num">${F.num(s.kwh, 1)}</td>
+        <td class="num hide-sm muted">${eur(s.rev)}</td>
+        <td class="num hide-sm muted">${hasRates() ? F.eur(-s.cost, { cents: true }) : '–'}</td>
         ${net}
-        <td class="hide-sm">${SRC[s.src].html}</td>
-        <td class="act-col"><button class="icon-btn" data-del="${esc(s.id)}" aria-label="Sessie van ${F.date(s.start, 'kort')} verwijderen" title="Verwijderen">${I('trash')}</button></td>
       </tr>`;
     }).join('');
     const more = $('#more');
@@ -1184,7 +1144,29 @@ Design.theme.init('charge');
     more.textContent = showAll ? 'Toon minder' : 'Toon alle ' + list.length + ' sessies';
   }
   $('#more').addEventListener('click', () => { showAll = !showAll; render(); });
-  $('#rows').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) remove(b.dataset.del); });
+  $('#rows').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id, tr.querySelector('.rowbtn')); });
+
+  // ── Session detail (also where you delete) ───────────────
+  const shortDate = (d) => F.date(d, 'kort') + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+  const fullDate = (d) => { const t = F.date(d, 'dagDatum'); return t[0].toUpperCase() + t.slice(1); };
+  function openDetail(id, from) {
+    const raw = sessions.find((x) => x.id === id); if (!raw) return;
+    const s = compute(raw);
+    $('#dTitle').textContent = fullDate(s.start);
+    const row = (k, v, cls = '') => `<div class="${cls}"><span>${k}</span><span>${v}</span></div>`;
+    $('#dBody').innerHTML = `<div class="dl">
+        ${row('Start', esc(s.time))}
+        ${s.duration > 0 ? row('Duur', dur(s.duration)) : row('Duur', '<span class="unknown">onbekend</span>')}
+        ${row('Geladen', F.num(s.kwh, 2) + ' kWh')}
+        ${row('<span class="row"><span class="sw" style="--c: var(--c-dal)"></span>Dal</span>', F.num(s.dalKwh, 2) + ' kWh' + (s.est ? ' <span class="tag plan">Schatting</span>' : ''))}
+        ${row('<span class="row"><span class="sw" style="--c: var(--c-piek)"></span>Piek</span>', F.num(s.peakKwh, 2) + ' kWh')}
+        ${hasRates() ? row('Vergoeding', F.eur(s.rev, { cents: true })) + row('Kosten', F.eur(-s.cost, { cents: true })) + row('Marge', `<span class="${s.net >= 0 ? 'pos' : 'neg'}">${eurSigned(s.net)}</span>`, 'total') : ''}
+      </div>
+      <p class="d-note">${esc(s.note || SRC[s.src].label)}</p>
+      <div class="d-actions"><button class="btn danger sm" data-del="${esc(s.id)}">${I('trash', 'sm')}Verwijderen</button></div>`;
+    openSheet('detailSheet', from);
+  }
+  $('#dBody').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (b) { closeSheets(false); remove(b.dataset.del); } });
   $('#sessEmpty').addEventListener('click', (e) => { const b = e.target.closest('[data-act="add"]'); if (b) openSheet('addSheet', b); });
 
   // ── Delete with undo ─────────────────────────────────────
@@ -1206,7 +1188,7 @@ Design.theme.init('charge');
     opener = from || document.activeElement;
     const sh = document.getElementById(id);
     sh.classList.add('open'); sh.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('open');
-    setTimeout(() => sh.querySelector('input')?.focus(), 60);
+    setTimeout(() => (sh.querySelector('input') || sh.querySelector('button'))?.focus(), 60);
   }
   function closeSheets(restore = true) {
     document.querySelectorAll('.sheet.open').forEach((s) => { s.classList.remove('open'); s.setAttribute('aria-hidden', 'true'); });
@@ -1217,7 +1199,7 @@ Design.theme.init('charge');
   $('#scrim').addEventListener('click', () => closeSheets());
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.sheet.open')) closeSheets(); });
   $('#add').addEventListener('click', (e) => openSheet('addSheet', e.currentTarget));
-  $('#ratesBtn').addEventListener('click', (e) => openSheet('rateSheet', e.currentTarget));
+  $('#ratesHdr').addEventListener('click', (e) => openSheet('rateSheet', e.currentTarget));
 
   // Tariffs: saved on every keystroke, like before.
   const rIn = { peak: $('#rPeak'), offpeak: $('#rDal'), lease: $('#rLease') };
@@ -1244,17 +1226,15 @@ Design.theme.init('charge');
 
   // ── Reload ───────────────────────────────────────────────
   async function reload() {
-    const b = $('#reload'); b.disabled = true;
     sync.state = 'loading'; renderStatus();
-    try { await load(); } finally { b.disabled = false; renderStatus(); render(); }
+    try { await load(); } finally { renderStatus(); render(); }
   }
-  $('#reload').addEventListener('click', reload);
   $('#themeBtn').addEventListener('click', () => Design.theme.toggle());
 
   function render() {
     if (!rStart) return;
     const list = listIn(rStart, rEnd), x = sum(list);
-    renderAnswer(list, x); renderChart(); renderSplit(x); renderTable(list);
+    renderAnswer(list, x); renderChart(); renderTable(list);
   }
 
   Design.icons.mount();
