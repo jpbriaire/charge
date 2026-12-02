@@ -16,20 +16,35 @@ function authHeaders() {
   return { Authorization: `Bearer ${HA_TOKEN}` };
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// HA (en de reverse proxy ervoor) geeft af en toe een tijdelijke 502/503/504 terug,
+// vooral bij een grote history-range na een eerder mislukte sync — dit zijn geen
+// structurele fouten, dus een paar keer herproberen voorkomt een onnodig gefaalde run.
+async function fetchWithRetry(url, options, { retries = 3, delayMs = 2000 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, options);
+    if (res.ok || attempt >= retries || ![502, 503, 504].includes(res.status)) return res;
+    await sleep(delayMs * 2 ** attempt);
+  }
+}
+
 // Haalt de volledige toestandsgeschiedenis van een entity op tussen twee tijdstippen,
 // zodat sessies die binnen één sync-interval starten én eindigen niet gemist worden,
 // en een sync die een tijd heeft stilgelegen alsnog de losse sessies kan reconstrueren
 // in plaats van alles als één grove blok te loggen.
 async function getHistory(entityId, startIso, endIso) {
   const url = `${HA_BASE_URL}/api/history/period/${encodeURIComponent(startIso)}?filter_entity_id=${entityId}&end_time=${encodeURIComponent(endIso)}&minimal_response`;
-  const res = await fetch(url, { headers: authHeaders() });
+  const res = await fetchWithRetry(url, { headers: authHeaders() });
   if (!res.ok) throw new Error(`HA history request faalde voor ${entityId}: ${res.status}`);
   const data = await res.json();
   return (data[0] || []).map((p) => ({ time: new Date(p.last_changed), state: p.state }));
 }
 
 async function getCurrentState(entityId) {
-  const res = await fetch(`${HA_BASE_URL}/api/states/${entityId}`, { headers: authHeaders() });
+  const res = await fetchWithRetry(`${HA_BASE_URL}/api/states/${entityId}`, { headers: authHeaders() });
   if (!res.ok) throw new Error(`HA request faalde voor ${entityId}: ${res.status}`);
   return res.json();
 }
