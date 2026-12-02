@@ -350,5 +350,13 @@
     "duration": 944,
     "kwh": 49.85,
     "note": "Automatisch gelogd (GitHub Actions)"
+  },
+  {
+    "id": "auto_20261201T1959",
+    "date": "2026-12-01",
+    "time": "19:59",
+    "duration": 640,
+    "kwh": 59.17,
+    "note": "Automatisch gelogd (GitHub Actions)"
   }
 ]
